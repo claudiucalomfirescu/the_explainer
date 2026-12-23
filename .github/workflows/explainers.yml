@@ -1,0 +1,21 @@
+# Checks the animated explainers: every index.html is built from its source, and every beat passes check.js.
+name: Check explainers
+
+on:
+  push:
+    paths: ["explainers/**", "tools/**", ".github/workflows/explainers.yml"]
+  pull_request:
+    paths: ["explainers/**", "tools/**", ".github/workflows/explainers.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/how-it-works/build.py --check explainers/*/how-it-works
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: node tools/how-it-works/check.js explainers/*/how-it-works

@@ -54,7 +54,7 @@ Each **Full** concept uses these sections, in this order:
 2. **Core idea.** 1-2 short sentences. Bold the key phrase.
 3. **Building blocks.** The parts, simplest first, 1-3 bullets each, or a link to another concept. (Name the parts before the mechanism.)
 4. **Analogy.** One everyday analogy. Map it explicitly: "the X is like the Y, because both ...". Then **where it breaks**: 1-2 bullets.
-5. **How it works, in words.** 3-7 numbered steps, one action per step. Parts and what flows between them; no maths. If this concept is a how-it-works candidate, end with: *"Watch it: <name of the visual>."*
+5. **How it works, in words.** 3-7 numbered steps, one action per step. Parts and what flows between them; no maths. If this concept is a how-it-works candidate, end with: *Watch it: "<name of the visual>".*
 6. **Worked example.** Tiny and concrete: everyday objects or small round numbers. Check every number by running it.
 7. **Misconceptions.** 2-3 items: *"Common belief: ..."* then **"Actually: ..."** then why.
 8. **Why it matters.** 1-3 bullets linking to what came next or what it enables.
@@ -103,6 +103,9 @@ One-sentence essence.
 
 ## How-it-works candidates
 - <visual name>: <what the visual should show, one sentence> (concept #N)
+
+## Watch it
+(only once a visual is built: its preview.gif and a link to the page)
 
 ## <Concept 1>
 ### Where this fits / Core idea / Building blocks / Analogy / How it works, in words / Worked example / Misconceptions / Why it matters / Check yourself

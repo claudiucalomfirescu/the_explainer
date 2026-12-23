@@ -1,40 +1,63 @@
 # The Explainer
 
-Animated HTML and video explainers of AI concepts, plus the skills that make them.
+**AI ideas explained in plain words, then shown in motion.** No maths, and every number on screen is real.
+
+![A small network guesses that you will go for a run. You stay home. The mistake flows back through the network, all six weights change, and the next guess is closer.](explainers/learning/how-it-works/preview.gif)
+
+*[How a network learns from a mistake](explainers/learning/learning.md): guess, measure the mistake, pass the blame back, nudge every weight.*
+
+## What is here
+
+| | Start here | What you get |
+|---|---|---|
+| <img src="explainers/neuron/how-it-works/keyframes/b8.png" width="260" alt="One artificial neuron: three weighted inputs, a sum, an S-curve and the output 0.57"> | **[The artificial neuron](explainers/neuron/neuron.md)** | How three inputs become one decision. A 7-minute read and a 56-second animation. |
+| <img src="explainers/learning/how-it-works/keyframes/b5.png" width="260" alt="A small network: each of its six connections has received its own nudge"> | **[How a network learns from a mistake](explainers/learning/learning.md)** | Backpropagation without formulas. A 8-minute read and a 67-second animation. |
+
+The animations on those pages are recordings. To pause, scrub and jump between steps, download the animation's `index.html` and open it in a browser. It is one file and works offline.
+
+## How an explainer is made
+
+Two [Claude skills](skills/) do the work, and a separate reviewer with fresh eyes checks each stage.
+
+```mermaid
+flowchart LR
+    ask([A question]) --> text["<b>concept-explainer</b><br/>plain-language text"]
+    text --> r1{{review}}
+    r1 --> model["<b>how-it-works</b><br/>state model +<br/>script in words"]
+    model --> r2{{review}}
+    r2 --> build["animation built<br/>from the script"]
+    build --> r3{{automated check<br/>+ frame review}}
+    r3 --> out([Text + animation])
+```
+
+1. **Say it first.** An animation starts as a script in plain sentences. If a step can't be said, it isn't understood well enough to draw.
+2. **Compute it.** Each animation runs the real calculation, and a check compares its numbers with the written model.
+3. **Let someone else find the problems.** So far every first review found something wrong. The logs are public: [neuron](explainers/neuron/review-log.md), [learning](explainers/learning/review-log.md).
+
+More in [docs/pipeline.md](docs/pipeline.md).
+
+## Make your own
+
+To use the skills, copy [`concept-explainer`](skills/concept-explainer/) and [`how-it-works`](skills/how-it-works/) into `~/.claude/skills/`, or upload them to claude.ai. Then ask Claude to explain an idea.
+
+An animation is one short file, `scene.js`. The page, player and drawing helpers are shared.
+
+```bash
+python3 tools/how-it-works/build.py explainers/neuron/how-it-works    # scene.js -> index.html
+node tools/how-it-works/check.js explainers/neuron/how-it-works       # keyframes and checks
+node tools/how-it-works/preview.js explainers/neuron/how-it-works     # preview.gif
+```
+
+`build.py` needs only Python. The other two need [Playwright](https://playwright.dev) with Chromium (`npm install --no-save playwright && npx playwright install chromium`), and `preview.js` also needs ffmpeg.
 
 ## Repository map
 
 | Folder | What it holds |
 |---|---|
-| `skills/` | Claude skills for the pipeline (`SKILL.md` + a `reviewer.md` brief each). The live copies sit in claude.ai skills; these files are the reviewed source. |
-| `skills/concept-explainer/` | Stage 1: break an ask into core concepts and explain each in plain words, no maths. Ends with a list of mechanisms worth animating. |
-| `skills/how-it-works/` | Stage 2: turn one mechanism into a scrubbable GSAP animation, via a state model and a written visual script. |
-| `skills/archive/` | Retired skills (the three-level layered-explainer). |
-| `explainers/` | Finished explainers, one folder each: concept text, review log, and `how-it-works/` visuals. |
-| `tools/how-it-works/` | Build (inline GSAP into one HTML file) and keyframe rendering. |
-| `docs/pipeline.md` | How the two skills connect, the review stages, and the decisions so far. |
-| `timeline/` | The AI History Timeline web app (Next.js, static export). It has its own README, docs and tests. |
+| [`explainers/`](explainers/) | One folder per explainer: the text, the review log and the animation |
+| [`skills/`](skills/) | The two skills with their reviewer briefs, and one retired skill |
+| [`tools/how-it-works/`](tools/how-it-works/) | The shared stage and player, plus build, check and preview |
+| [`docs/pipeline.md`](docs/pipeline.md) | The process and the decisions behind it |
+| [`timeline/`](timeline/) | The AI History Timeline, a separate web app |
 
-## Pipeline in one line
-
-Ask → **concept-explainer** (intake, explain, independent review) → how-it-works candidates → **how-it-works** (state model, visual script, independent review, owner review, build, keyframe check).
-
-## Explainers
-
-- [`explainers/neuron/`](explainers/neuron/): one artificial neuron. The concept text is in `neuron.md`, and the 56-second animation is in `how-it-works/index.html` (open it in a browser).
-
-## Commands
-
-```bash
-# Build a how-it-works visual (src.html -> self-contained index.html)
-python3 tools/how-it-works/build.py explainers/neuron/how-it-works
-# Render one keyframe per beat, plus a scrub-backwards check (needs Playwright + Chromium)
-node tools/how-it-works/keyframes.js explainers/neuron/how-it-works
-
-# Timeline app
-cd timeline && pnpm install && pnpm dev
-```
-
-## Third-party code
-
-- `tools/how-it-works/gsap-3.12.5.min.js` is GSAP 3.12.5 (GreenSock), under the GSAP standard licence (no charge). It is bundled locally because CDNs can be blocked, and it is inlined into each built visual.
+GSAP 3.12.5 (GreenSock) is bundled in `tools/how-it-works/` under its [standard no-charge licence](https://gsap.com/standard-license), so that the animations work offline.

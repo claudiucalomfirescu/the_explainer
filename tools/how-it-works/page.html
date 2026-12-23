@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>
+{{css}}
+</style>
+</head>
+<body>
+<main>
+  <div id="viewport"><div id="stage">
+    <svg id="svg" width="1600" height="900" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+    <h1 class="title">{{title}}</h1>
+  </div></div>
+  <p id="caption"></p>
+  <div id="controls">
+    <button id="play">Play</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Position in the animation">
+    <span id="time"></span>
+  </div>
+  <nav id="chapters" aria-label="Beats"></nav>
+</main>
+<script>{{gsap}}</script>
+<script>
+{{stage}}
+</script>
+<script>
+{{scene}}
+startPlayer();
+</script>
+</body>
+</html>

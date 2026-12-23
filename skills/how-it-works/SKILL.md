@@ -49,7 +49,8 @@ Fix one mapping from meaning to visual, and keep it the same across every visual
 | Inhibition / negative | Coral |
 | Activation (how "on" a unit is) | Fill brightness of the node |
 | A value being computed | The number appears in an HTML label next to the actor |
-| Change during learning | The old value fades, the new one grows in, with a short ghost trail |
+| Mistake or blame flowing back | Amber pulse, always travelling right to left |
+| Change during learning | The number runs from old to new while the line changes thickness; the nudge is shown first, in amber |
 
 Palette and look follow the project's technical style: deep navy background, thin off-white linework, teal active, coral inhibition, no shadows, no cartoon shapes. **All text is HTML/SVG labels, never baked into images.**
 
@@ -84,38 +85,55 @@ Then show the visual script and the review log (and, ideally, 3-4 still keyframe
 
 ### 6. Build
 
-- One self-contained `index.html`. GSAP bundled locally (CDNs may be blocked). three.js only when 3D carries meaning; pin its version.
-- **One paused GSAP master timeline.** One child timeline per beat, added with a label named after the beat (`tl.addLabel("beat-3-weighting")`). Scrubbing, chapters and later voice sync all hang off these labels.
-- Diagrams as SVG, built in code or from Mermaid/D2 output, so every part can be animated.
-- Player controls: play/pause, scrubber, beat chapters, caption line.
-- Numbers on screen are read from a `state` object generated from the stage-2 model.
-- Scrub-safety gotchas:
-  - Counting number labels are proxy tweens with `onUpdate`. Always seek with `tl.seek(t, false)`; the default suppresses callbacks and the labels freeze.
-  - Use `fromTo(..., {immediateRender:false})` for anything a later beat moves again.
-  - Never switch label text in `onStart`; use a second label element.
-- In Playwright never return the timeline from `page.evaluate` (write `() => { seek(t) }`): serialising it hangs or kills the page.
-- Repo tooling: write `src.html` with a `<script>/*GSAP*/</script>` placeholder, then `python3 tools/how-it-works/build.py <dir>` inlines GSAP into `index.html`; `node tools/how-it-works/keyframes.js <dir>` renders the keyframes.
+In the [the_explainer](https://github.com/claudiucalomfirescu/the_explainer) repository the page, styles, GSAP, player and drawing helpers are shared (`tools/how-it-works/`). You write only `scene.js`; copy the structure of an existing one. Elsewhere, build one self-contained `index.html` with the same parts.
+
+`scene.js`, in this order:
+
+1. **State model**: compute every number from the inputs and weights. Never type a result in. Publish it as `window.MODEL`, with the same shape as the JSON block in `mechanism.md`.
+2. **Geometry**: the layout table of the visual script as constants.
+3. **Actors**: `el()` for SVG shapes, `lbl()` for HTML labels. Everything starts hidden or at size zero.
+4. **Beats**: one block per beat. `const t = beat(name, seconds, caption)` returns the beat's start; time every move from `t`.
+
+Moves:
+- `show`, `hide`, `count` (a number label), `travel` (a pulse along a line).
+- `run(from, to, seconds, at, draw)` for anything else that changes with a value. `draw(v)` must depend on `v` alone.
+
+Everything hangs off **one paused GSAP timeline**, so the viewer can scrub, jump to a beat and replay. That breaks easily:
+- In a `fromTo`, name every property you set in both halves, and pass `immediateRender: false` if a later beat moves the same thing again.
+- Never change text in `onStart`. Use `count`, `run` or a second label.
+- To jump, call the player's `seek`. GSAP's own `seek` and `restart` skip callbacks by default, and the labels freeze.
+
+three.js only when 3D carries meaning; pin its version.
+
+```bash
+python3 tools/how-it-works/build.py <dir>    # scene.js -> index.html, one self-contained file
+node tools/how-it-works/check.js <dir>       # keyframes and checks
+node tools/how-it-works/preview.js <dir>     # preview.gif, for places that cannot run the page
+```
 
 ### 7. Check
 
-- Render one keyframe near the end of each beat with Playwright and look at every frame.
-- Also render a **scrub-backwards** frame (seek to the end, then back into a middle beat): labels and bars must show that beat's values.
+- Run `check.js`. It fails if the page throws, if its numbers differ from `mechanism.md`, if labels overlap or leave the stage, or if a beat looks different after scrubbing back or after Replay.
+- **Look at every keyframe**, and at a few frames in the middle of a move. For each beat: does the screen match the "On screen" line, does the motion happen in the stated order, is each label clearly next to the thing it names?
 - Run the keyframe part of [`reviewer.md`](reviewer.md) and record the result in `review-log.md`.
-- For each beat check: does the screen match the "On screen" line, does the motion happen in the stated order, are labels legible, are numbers equal to the state model?
-- Optional MP4: Playwright screenshot loop + FFmpeg, or `npx hyperframes render`.
+- Render `preview.gif` and add it to the concept text, under "Watch it".
 
 ## Output layout
 
 ```
 <slug>/
-  mechanism.md      # scope, question, takeaway, state model, visual grammar used
-  visual-script.md  # the beats
-  review-log.md     # reviewer findings, fixes, keyframe check
-  index.html        # the animation
-  keyframes/        # one PNG per beat, for review
+  <slug>.md           # the concept explainer
+  review-log.md       # reviewer findings, fixes, checks after the build
+  how-it-works/
+    mechanism.md      # scope, question, takeaway, state model, visual grammar used
+    visual-script.md  # the beats
+    scene.js          # the source of the animation
+    index.html        # the animation (built)
+    preview.gif       # the same animation for a README (built)
+    keyframes/        # one PNG per beat, for review (built)
 ```
 
 ## Later (not in v1)
 
 - Voice: narration from the visual script captions, Kokoro TTS with word timestamps, GSAP labels synced to words.
-- A shared component library (neuron, layer, weight line, token chip, attention arc) reused across visuals.
+- More shared parts (neuron, layer, token chip, attention arc), once two visuals need the same one.

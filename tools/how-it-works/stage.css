@@ -1,0 +1,34 @@
+:root{
+  --bg:#0b1730; --panel:#0f1e3d; --line:#e8e6df; --muted:#93a1bd;
+  --teal:#2ec4b6; --coral:#ff6b5b; --amber:#f2b84b; --text:#e8e6df;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:16px;background:var(--bg);color:var(--text);font-family:"Inter","Helvetica Neue",Arial,sans-serif}
+main{max-width:1200px;margin:0 auto}
+
+/* The stage is always 1600 x 900 and is scaled to fit. */
+#viewport{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #1d2c4d;border-radius:6px}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
+#stage svg{position:absolute;left:0;top:0}
+.title{position:absolute;left:60px;top:50px;margin:0;font-size:22px;font-weight:400;line-height:normal;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.lbl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:24px;letter-spacing:.02em;color:var(--muted);opacity:0}
+.lbl.name{font-size:22px}
+.lbl.val{font-size:28px;color:var(--text);font-variant-numeric:tabular-nums;font-weight:500}
+.lbl.small{font-size:20px}
+.lbl.teal{color:var(--teal)} .lbl.coral{color:var(--coral)} .lbl.amber{color:var(--amber)}
+.cap{position:absolute;left:800px;top:820px;transform:translate(-50%,-50%);font-size:34px;white-space:nowrap;opacity:0}
+
+#controls{display:flex;gap:12px;align-items:center;margin-top:12px}
+button{font:inherit;cursor:pointer}
+#play{min-width:76px;background:var(--panel);color:var(--text);border:1px solid #2a3b60;border-radius:4px;padding:6px 12px;font-size:14px}
+#play:hover{border-color:var(--teal)}
+#scrub{flex:1;min-width:0;accent-color:var(--teal)}
+#time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);min-width:80px;text-align:right}
+#chapters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#chapters button{background:transparent;color:var(--muted);border:1px solid #24355a;border-radius:999px;padding:4px 10px;font-size:13px}
+#chapters button.on{color:var(--bg);background:var(--teal);border-color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* On a small screen the caption inside the stage is too small to read, so it moves below. */
+#caption{display:none;margin:12px 0 0;min-height:3em;font-size:18px;line-height:1.5;text-align:center}
+@media (max-width:700px){ .cap{visibility:hidden} #caption{display:block} }
