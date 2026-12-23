@@ -3,7 +3,7 @@
 ## Scope
 - **Question:** What happens to three inputs as they pass through one artificial neuron?
 - **Takeaway:** "The neuron weighs each input, adds them up with a bias, and squeezes the total into one output."
-- **Length:** about 60 seconds, 8 beats.
+- **Length:** 56 seconds, 9 beats.
 - Out of scope: learning (next episode), networks of neurons.
 
 ## State model
@@ -31,15 +31,24 @@
 ### Steps (run 2: rested)
 - x3 changes 0.9 → 0.1. Weighted signal -0.07. Sum 0.93, total 0.83, output 0.70.
 
-All numbers computed in Python: sigmoid(0.27) = 0.567, sigmoid(0.83) = 0.696.
+The page computes these numbers itself, and `check.js` fails if they differ from this table (rounded to two decimals). Inputs and weights are in the order sunny, free time, tired.
 
 ```json
 {
-  "inputs":  {"sunny": 1.0, "free_time": 0.8, "tired": [0.9, 0.1]},
-  "weights": {"sunny": 0.6, "free_time": 0.5, "tired": -0.7},
-  "bias": -0.1,
-  "run1": {"products": [0.60, 0.40, -0.63], "sum": 0.37, "total": 0.27, "output": 0.57},
-  "run2": {"products": [0.60, 0.40, -0.07], "sum": 0.93, "total": 0.83, "output": 0.70}
+  "weights": [0.60, 0.50, -0.70],
+  "bias": -0.10,
+  "tired": {
+    "inputs": [1.00, 0.80, 0.90],
+    "products": [0.60, 0.40, -0.63],
+    "running": [0.60, 1.00, 0.37],
+    "sum": 0.37, "total": 0.27, "output": 0.57
+  },
+  "rested": {
+    "inputs": [1.00, 0.80, 0.10],
+    "products": [0.60, 0.40, -0.07],
+    "running": [0.60, 1.00, 0.93],
+    "sum": 0.93, "total": 0.83, "output": 0.70
+  }
 }
 ```
 
