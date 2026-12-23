@@ -1,4 +1,5 @@
-# Tests the timeline app (timeline/) and publishes it to GitHub Pages.
+# Tests the timeline app (timeline/) and publishes it to GitHub Pages, with the animated explainers
+# (explainers/<name>/how-it-works/) beside it at /explainers/<name>/.
 # While Pages is off for the repository, the tests still run and the publishing step is skipped.
 # To turn it on: Settings > Pages > Source: GitHub Actions, then run this workflow again.
 name: Timeline app
@@ -6,9 +7,9 @@ name: Timeline app
 on:
   push:
     branches: [main]
-    paths: ["timeline/**", ".github/workflows/pages.yml"]
+    paths: ["timeline/**", "explainers/**", ".github/workflows/pages.yml"]
   pull_request:
-    paths: ["timeline/**", ".github/workflows/pages.yml"]
+    paths: ["timeline/**", "explainers/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -62,7 +63,13 @@ jobs:
             echo "::notice::GitHub Pages is off for this repository, so nothing is published."
           fi
       - if: steps.site.outputs.pages && github.ref == 'refs/heads/main'
-        run: pnpm build && touch out/.nojekyll # without .nojekyll, Pages hides _next/
+        run: |
+          pnpm build
+          touch out/.nojekyll # without it, Pages hides _next/
+          for page in ../explainers/*/how-it-works/index.html; do
+            name=$(basename "$(dirname "$(dirname "$page")")")
+            install -D "$page" "out/explainers/$name/index.html"
+          done
         env:
           BASE_PATH: ${{ steps.site.outputs.base }}
           NEXT_PUBLIC_SITE_URL: ${{ steps.site.outputs.url }}

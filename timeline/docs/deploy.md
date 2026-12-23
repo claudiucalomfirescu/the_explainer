@@ -8,7 +8,8 @@ The site is a folder of static files (`out/`), so any static host can serve it.
 2. Open **Actions → Timeline app → Run workflow**.
 
 The site appears at `https://claudiucalomfirescu.github.io/the_explainer/`, and every later push to
-`main` that touches `timeline/` updates it. While Pages is off, the same workflow runs the tests and
+`main` that touches `timeline/` or `explainers/` updates it. The animated explainers are published beside
+it, at `/explainers/neuron/` and so on. While Pages is off, the same workflow runs the tests and
 skips publishing.
 
 The workflow reads the address from GitHub, so a custom domain (**Settings → Pages → Custom domain**)
