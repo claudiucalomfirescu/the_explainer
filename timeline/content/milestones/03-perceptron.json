@@ -34,6 +34,7 @@
     }
   ],
   "deeper": {
+    "visual": "perceptron",
     "steps": [
       {
         "heading": "Weighted inputs",

@@ -1,31 +1,32 @@
-# Builds the AI History Timeline (timeline/) and publishes it to GitHub Pages (REQ-18, ADR-001).
-# The base path and the site address come from GitHub itself (configure-pages), so the same file
-# works for a project site (/ai-history-timeline/), a user site or a custom domain.
-name: Deploy to GitHub Pages
+# Tests the timeline app (timeline/) and publishes it to GitHub Pages.
+# While Pages is off for the repository, the tests still run and the publishing step is skipped.
+# To turn it on: Settings > Pages > Source: GitHub Actions, then run this workflow again.
+name: Timeline app
 
 on:
   push:
     branches: [main]
-    paths:
-      - "timeline/**"
-      - ".github/workflows/pages.yml"
+    paths: ["timeline/**", ".github/workflows/pages.yml"]
+  pull_request:
+    paths: ["timeline/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.ref }}
+
+defaults:
+  run:
+    working-directory: timeline
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: timeline
+    outputs:
+      pages: ${{ steps.site.outputs.pages }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6 # version from timeline/package.json "packageManager"
@@ -36,23 +37,47 @@ jobs:
           node-version: 24
           cache: pnpm
           cache-dependency-path: timeline/pnpm-lock.yaml
-      - id: pages
-        uses: actions/configure-pages@v6
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
-      - run: pnpm build
+      - run: pnpm lint && pnpm typecheck && pnpm test && pnpm test:py
+
+      # The site at the domain root: every browser test.
+      - run: pnpm build && pnpm test:e2e
         env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
-      # Without .nojekyll, GitHub Pages hides folders that start with "_", such as _next/.
-      - run: touch out/.nojekyll
-      - uses: actions/upload-pages-artifact@v5
+          NEXT_PUBLIC_SITE_URL: http://localhost:4173
+      # The site under /the_explainer/, as GitHub Pages serves it: the crawl.
+      - run: pnpm test:pages
+
+      # The address GitHub reports, a custom domain included. No address means that Pages is off.
+      - id: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url); then
+            node -e '
+              const url = new URL(process.argv[1]);
+              const base = url.pathname.replace(/\/$/, "");
+              console.log(`pages=true\nbase=${base}\nurl=${url.origin}${base}`);
+            ' "$url" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::GitHub Pages is off for this repository, so nothing is published."
+          fi
+      - if: steps.site.outputs.pages && github.ref == 'refs/heads/main'
+        run: pnpm build && touch out/.nojekyll # without .nojekyll, Pages hides _next/
+        env:
+          BASE_PATH: ${{ steps.site.outputs.base }}
+          NEXT_PUBLIC_SITE_URL: ${{ steps.site.outputs.url }}
+      - if: steps.site.outputs.pages && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: timeline/out
 
   deploy:
     needs: build
+    if: needs.build.outputs.pages && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

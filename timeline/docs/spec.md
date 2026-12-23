@@ -1,7 +1,6 @@
-# Spec — AI History Timeline (v1)
+# Spec — AI History Timeline
 
-Upstream: `docs/brief.md` (the project brief, copied 2026-10-22). Where this spec and the brief
-differ, this spec records the decision and the reason.
+What the app must do. The tests name the requirement they prove (`REQ-n`).
 
 ## Objective
 
@@ -33,11 +32,10 @@ whatever depth suits them.
 
 ## Constraints
 
-- **Static site only.** No server, database or API at run time (brief: "Static export is fine").
-- **Stack** (brief): Next.js with the App Router, Tailwind CSS, shadcn/ui, Motion, D3 or plain SVG,
-  Lucide icons. GSAP is not used (no scroll-driven effects are asked for). Three.js only through the
-  existing transformer explainer (REQ-14).
-- **Two hosts** (brief): Vercel Hobby (site at the domain root) and GitHub Pages (site under
+- **Static site only.** No server, database or API at run time.
+- **Stack**: Next.js with the App Router, Tailwind CSS, plain SVG, Lucide icons. No UI or animation
+  library: native elements and CSS do the job. Three.js only inside the transformer explainer (REQ-14).
+- **Two hosts**: Vercel Hobby (site at the domain root) and GitHub Pages (site under
   `/<repo-name>/`). The same source must work on both.
 - **Images**: freely licensed, mainly Wikimedia Commons; every image credited with author and
   licence on the card.
@@ -45,19 +43,18 @@ whatever depth suits them.
   or its publisher's record). A claim that cannot be sourced is cut, not softened.
 - **Public-facing writing**: plain sentences, no internal tooling, no evaluative language about
   other researchers' work.
-- **Deploying is the owner's action.** Building and verifying the export locally is in scope;
-  creating accounts, creating the GitHub repository and pushing are done by the owner (REQ-18).
+- **Turning publishing on is the owner's action** (REQ-18).
 
 ## Acceptance criteria
 
 ### Timeline and navigation
 
-- **REQ-1 — Era timeline.** The home page shows every milestone on one horizontal timeline, in
+- **REQ-1 — Era timeline.** Every page but the lesson shows every milestone on one horizontal timeline, in
   chronological order, grouped under seven labelled eras: *1940s–50s*, *First AI winter*,
   *1980s revival*, *1990s: sequences*, *Deep learning*, *Attention and transformers*, *Scale*. Each
   milestone marker shows its year and a short title (at most 40 characters; the card shows the full
   title). The bonus card is marked as a bonus. Milestones sit in eras as follows (numbers are the
-  brief's table rows):
+  story's own order):
 
   | Era | Milestones |
   |---|---|
@@ -72,14 +69,14 @@ whatever depth suits them.
   when focused) opens that milestone's card directly below the timeline and, when the card's top is
   outside the viewport, scrolls it into view.
   Exactly one card is open at a time; the active marker is visibly highlighted and carries
-  `aria-current="true"`. The card change is animated with Motion, and the animation is skipped
+  `aria-current="true"`. The card change is animated, and the animation is skipped
   when the reader's system asks for reduced motion.
 - **REQ-8 — One URL per milestone.** Every milestone has a URL of the form `/<slug>/` (for example
   `/hopfield/`). Opening that URL directly shows the timeline with that card open. Activating a
   milestone changes the address bar to its URL, and the browser Back button returns to the previous
   card. Each milestone page has its own `<title>`, meta description, `og:title`, `og:description`,
   `og:url` and `og:image`, plus `twitter:card`, so a pasted link previews with that milestone's
-  name. The home page `/` opens on the first milestone's card.
+  name. The home page `/` shows the map of ideas (REQ-23) and a link to the first milestone.
 
 ### The card (five parts, in order)
 
@@ -90,10 +87,11 @@ whatever depth suits them.
   inspiration that is itself a milestone on the timeline is a link that opens that milestone's card
   (REQ-8 URL). An inspiration that is not a milestone (for example "neuroscience" or "spin-glass
   physics") is plain text with a one-sentence note. Every milestone except the first lists at least
-  one inspiration.
+  one inspiration. The card ends with **where it led**: the later milestones that name this one,
+  worked out from their files, never typed twice.
 - **REQ-5 — Who.** Each person has a name, a short note (at most 40 words: who they were and what
-  they contributed here) and a portrait or a placeholder (REQ-12). Where the brief names a team
-  ("OpenAI (… et al.)"), the card names the paper's first author and the people the brief names,
+  they contributed here) and a portrait or a placeholder (REQ-12). For a large team the
+  card names the paper's first author and the people best known for it,
   and says the paper had more authors.
 - **REQ-6 — The paper.** Title, authors, year, venue, a link, and a summary of two to four
   sentences on what it showed or made possible. Books (Hebb 1949, Minsky and Papert 1969) carry the
@@ -110,9 +108,8 @@ whatever depth suits them.
   message naming the file and field when: a required field is missing; two files share a slug; an
   inspiration points to a slug that does not exist; an inspiration points to a later milestone; a
   part exceeds its length limit. Adding a valid file adds a milestone with no code change.
-- **REQ-10 — v1 content complete.** The 15 milestones of the brief's table plus the bonus mixture
-  of experts card exist, each with all five parts filled. Year, people and "inspired by" match the
-  brief's table unless a correction is recorded in `docs/decisions/` with its source.
+- **REQ-10 — Content complete.** The 15 milestones of REQ-1 plus the bonus mixture of experts card
+  exist, each with all five parts filled.
 - **REQ-11 — Sources verified.** Every paper link resolves (HTTP 200 after redirects, or a
   publisher page that names the paper), and each paper's title, first author and year match the
   publisher's or arXiv's record. The check is a script; its last run's results, with the date, are
@@ -136,11 +133,20 @@ whatever depth suits them.
   transformer explainer animation (the self-contained Three.js page in the workspace). It loads
   only when the reader asks for it, so the page stays light, and it plays inside the card.
 
+- **REQ-22 — A perceptron to teach.** The perceptron card's "go deeper" part holds a two-input
+  perceptron on a 5 by 5 grid. The reader places examples of two groups; pressing Learn runs
+  Rosenblatt's rule one correction at a time, moving the line on screen, until every example is
+  right. When no straight line can split the examples, it says so, and that claim is exact (the
+  convergence bound is checked for every possible split). The 1969 card opens the same visual on XOR.
+- **REQ-23 — Map of ideas.** The home page lists every milestone with an arc to each milestone it came
+  from. Pointing at or focusing one colours what it builds on and what it led to, directly or through
+  other milestones.
+
 ### Platform
 
 - **REQ-15 — Static export on both hosts.** `pnpm build` produces a folder of static files with no
   server code. The same source builds for the domain root (Vercel) and for a sub-path such as
-  `/ai-history-timeline/` (GitHub Pages) by one setting; in both builds every page, link, image
+  `/the_explainer/` (GitHub Pages) by one setting; in both builds every page, link, image
   and script resolves (no 404 in the browser's network log when visiting every milestone URL).
 - **REQ-16 — Works on a phone.** At 375 px viewport width the page has no horizontal page scroll;
   the timeline scrolls sideways inside its own strip; the active marker is scrolled into view; body
@@ -148,19 +154,13 @@ whatever depth suits them.
 - **REQ-17 — Accessible.** Everything is operable by keyboard with a visible focus ring; text meets
   WCAG 2.2 AA contrast; headings follow one outline per page; an automated accessibility scan
   (axe) of the home page and one milestone page reports no serious or critical issues.
-- **REQ-18 — Deploy handover.** The repository contains a GitHub Actions workflow that builds and
-  publishes to GitHub Pages, Vercel settings that need no edits, and `docs/deploy.md`: the steps
-  the owner runs to create the repository, connect Vercel, enable Pages, and compare the two hosts
-  (load time, preview card on LinkedIn and X, custom-domain path).
+- **REQ-18 — Publishing.** A GitHub Actions workflow tests every change and publishes to GitHub Pages
+  when Pages is on for the repository. `docs/deploy.md` says how to turn it on, and how to use Vercel.
 
-### Lesson view (v1.1, added 2026-10-23)
-
-The concept and the chosen look are in `docs/concept-lesson-layout.md`; the settled mock-up is
-`docs/concept/style-final.html`. This change builds one lesson, for the Hopfield network, beside
-the existing card; the card and its widget stay as they are.
+### Lesson view
 
 - **REQ-19 — Hopfield lesson screen.** `/lesson/hopfield/` is one screen in the chosen style
-  (graphite `#23252b`, signal blue `#5f9dff`, a short soft glow on lit parts only, a 500 px text
+  (graphite `#23252b`, signal blue `#5f9dff`, a short soft glow on lit parts only, a text
   panel on wide screens). It shows: a stage with the network and its energy track and a toolbar
   (Reset, Links, Show the energy, Damage 5, Recall); tabs Idea, Where it came from, Who and Paper
   holding the same text as the Hopfield milestone file; the milestone's "go deeper" steps as a
@@ -183,21 +183,8 @@ the existing card; the card and its widget stay as they are.
   own row). With reduced motion asked for, nothing animates. On both hosts the page loads with no
   error response or console error.
 
-Not in this change: a reading-progress counter, sidebar sections for eras, people and papers, and
-lessons for the other fifteen milestones (`docs/concept-lesson-layout.md`, "What it costs").
+## Out of scope
 
-## Out of scope (v1)
-
-- Custom domain, analytics or tracking, comments, a CMS, translations.
-- Dark mode (candidate for v2). The lesson screen of REQ-19 has its own dark design; it is not a
-  site-wide dark mode, and the card pages stay light.
-- GSAP and new Three.js work beyond embedding the existing explainer.
-- Interactive visuals other than the Hopfield network and the transformer embed.
-
-## Assumptions
-
-1. Package manager pnpm, Node 24, Next.js 16.4 (the current release on 2026-10-22).
-2. The GitHub repository will be named `ai-history-timeline`, so the Pages sub-path is
-   `/ai-history-timeline/`. If the owner picks another name, only the build setting changes.
-3. The transformer explainer at `Test/transformer-explainer/` is the "existing explainer-animations
-   project" the brief refers to; it is copied into this project, never edited at its source.
+- Analytics or tracking, comments, a CMS, translations.
+- A dark theme for the card pages. The lesson screen has its own dark design.
+- Lessons for the other milestones.

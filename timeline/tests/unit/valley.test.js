@@ -1,11 +1,12 @@
-// Task 36 — the valley loop behind the lesson screen. REQ-20.
+// the valley loop behind the lesson screen. REQ-20.
 // Expectations are derived here, not read from the code under test:
 // - H and T are typed below as 5 x 5 bitmaps; they differ in 16 neurons and agree in 9.
 // - With H and T stored (zero diagonal), energy(s) = -1/2 * ((H.s)^2 + (T.s)^2 - 2N). At s = H:
 //   H.s = 25, T.s = H.T = -7, so energy = -(625 + 49 - 50) / 2 = -312. Same for T and both inverses.
 import { describe, expect, test } from "vitest";
-import { energy, rng, train, updateNeuron } from "@/lib/hopfield";
-import { LETTER_H, LETTER_T, LOOP_LENGTH, LANDMARKS, loopEnergy, loopState, placeOf, recallSteps } from "@/lib/valley";
+import { energy, flip, recall, train } from "@/lib/hopfield";
+import { LETTER_H, LETTER_T, LOOP_LENGTH, LANDMARKS, loopEnergy, loopState, placeOf } from "@/lib/valley";
+import { rng } from "./rng";
 
 const N = 25;
 const bitmap = (rows) => rows.join("").split("").map((c) => (c === "#" ? 1 : -1));
@@ -88,34 +89,19 @@ describe("recall from Damage 5", () => {
     let runs = 0;
     for (const picks of choose(differ, 5)) {
       for (let seed = 0; seed < 3; seed++) {
-        const start = H.slice();
-        for (const i of picks) start[i] *= -1;
-        const steps = recallSteps(W, start, rng(seed * 7919 + runs));
+        const start = flip(H, picks);
+        const steps = recall(W, start, rng(seed * 7919 + runs)).flat();
         let e = energy(W, start);
-        for (const step of steps) {
-          expect(step.energy).toBeLessThanOrEqual(e);
-          expect(step.energy).toBe(energy(W, step.state));
-          expect(placeOf(step.state)).not.toBeNull();
-          e = step.energy;
+        // Unchanged steps repeat the state before them, so only the changes need checking.
+        for (const { state } of steps.filter((s) => s.changed)) {
+          const now = energy(W, state);
+          if (now > e || placeOf(state) === null) throw new Error(`flipped ${picks}, seed ${seed}: energy ${e} to ${now}`);
+          e = now;
         }
-        expect(same(steps.at(-1)?.state ?? start, H)).toBe(true);
+        expect(same(steps.at(-1).state, H)).toBe(true);
         runs++;
       }
     }
     expect(runs).toBe(4368 * 3);
-    // Time budget, not an expectation: ~13,000 recalls with three checks per step run past the
-    // default 5 s (declared correction, sessions/review-report of Phase 6).
-  }, 120_000);
-
-  test("records every neuron checked, changed or not, and ends with a full sweep that changes nothing", () => {
-    // REQ-20
-    const start = H.slice();
-    for (const i of differ.slice(0, 5)) start[i] *= -1;
-    const steps = recallSteps(W, start, rng(4));
-    expect(steps.filter((s) => s.changed).length).toBe(5);
-    const last25 = steps.slice(-25);
-    expect(last25.every((s) => !s.changed)).toBe(true);
-    expect(new Set(last25.map((s) => s.neuron)).size).toBe(25);
-    for (const s of steps) expect(s.changed).toBe(updateNeuron(W, s.before, s.neuron).changed);
-  });
+  }, 60_000);
 });

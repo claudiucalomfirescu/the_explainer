@@ -5,7 +5,7 @@ export const OG_SIZE = { width: 1200, height: 630 };
 
 /**
  * Fields every page's openGraph must repeat: Next.js merges openGraph shallowly, so a page-level
- * openGraph replaces the layout's whole object (independent review F-07).
+ * openGraph replaces the layout's whole object.
  */
 export const OG_BASE = { siteName: SITE_NAME, locale: "en_GB" } as const;
 

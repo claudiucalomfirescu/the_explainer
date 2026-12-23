@@ -1,22 +1,19 @@
 // Browser tests run against the exported site in out/, never the dev server: the export is what
-// ships (docs/architecture.md, Testing). Two projects (REQ-15):
-//   root   the build for the domain root (Vercel); every spec runs here
-//   pages  the GitHub Pages build, served under /ai-history-timeline/; only the host crawl runs
-// Both serve the same out/ folder, so build the matching variant first: `pnpm test:e2e` for root,
-// `pnpm test:hosts` builds and tests the Pages variant, then rebuilds and tests root.
+// ships. Two projects share out/, so build the matching variant first (REQ-15):
+//   root   the build for the domain root; every spec: `pnpm build && pnpm test:e2e`
+//   pages  the GitHub Pages build under /the_explainer/; the host crawl: `pnpm test:pages`
 const { defineConfig } = require("@playwright/test");
 
 const ROOT_PORT = 4173;
 const PAGES_PORT = 4180;
-const PREFIX = "/ai-history-timeline";
+const PREFIX = "/the_explainer";
 
 module.exports = defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
   reporter: [["list"]],
   use: {
-    // The installed Google Chrome (same major as this Playwright's pinned Chromium), so no
-    // browser download is needed.
+    // The installed Google Chrome (GitHub's runners have it too), so no browser download is needed.
     channel: "chrome",
   },
   projects: [
@@ -25,13 +22,13 @@ module.exports = defineConfig({
   ],
   webServer: [
     {
-      command: `pnpm exec serve out -l ${ROOT_PORT} --no-clipboard`,
+      command: `node scripts/serve.js ${ROOT_PORT}`,
       url: `http://localhost:${ROOT_PORT}/`,
       reuseExistingServer: false,
       timeout: 30_000,
     },
     {
-      command: `node scripts/serve-subpath.js ${PAGES_PORT} ${PREFIX} out`,
+      command: `node scripts/serve.js ${PAGES_PORT} ${PREFIX}`,
       url: `http://localhost:${PAGES_PORT}${PREFIX}/`,
       reuseExistingServer: false,
       timeout: 30_000,

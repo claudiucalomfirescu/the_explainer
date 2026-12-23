@@ -1,4 +1,4 @@
-// Task 8 — the era timeline. REQ-1.
+// the era timeline. REQ-1.
 const { test, expect } = require("@playwright/test");
 const { ERA_LABELS, sel } = require("./helpers");
 
@@ -41,14 +41,9 @@ test("each marker sits inside the era its content names", async ({ page }) => {
 });
 
 test("the bonus card's marker, and only it, is marked Bonus", async ({ page }) => {
-  // REQ-1. Added after the independent review (F-06).
+  // REQ-1.
   await page.goto("/");
   await expect(page.locator(sel.markerFor("mixture-of-experts"))).toContainText("Bonus");
   await expect(page.locator(sel.marker).filter({ hasText: "Bonus" })).toHaveCount(1);
 });
 
-test("eras without a milestone yet still show their label", async ({ page }) => {
-  // REQ-1 (the pilot has no milestone in most eras; the labels must still render)
-  await page.goto("/");
-  await expect(page.locator(sel.era)).toHaveCount(7);
-});

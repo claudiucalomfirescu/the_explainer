@@ -1,4 +1,4 @@
-// Tasks 26 and 28 — the interactive visuals inside "go deeper". REQ-13 (Hopfield network),
+// the interactive visuals inside "go deeper". REQ-13 (Hopfield network),
 // REQ-14 (transformer animation, loaded only on request), REQ-17 (accessible).
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
@@ -51,7 +51,7 @@ test.describe("Hopfield network", () => {
   });
 
   test("keyboard focus stays on Recall while and after the network settles", async ({ page }) => {
-    // REQ-13. Added after the independent review (F-04): disabling every control dropped focus to <body>.
+    // REQ-13. disabling every control dropped focus to <body>.
     await openDeeper(page, "hopfield");
     await button(page, "Scramble 5 neurons").click();
     await button(page, "Recall").focus();
@@ -61,7 +61,7 @@ test.describe("Hopfield network", () => {
   });
 
   test("with reduced motion, recall settles at once", async ({ page }) => {
-    // REQ-13, REQ-2. Added after the independent review (F-10).
+    // REQ-13, REQ-2.
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openDeeper(page, "hopfield");
     await button(page, "Scramble 5 neurons").click();
@@ -70,7 +70,7 @@ test.describe("Hopfield network", () => {
   });
 
   test("remembering a pattern that is already stored does not use up a slot", async ({ page }) => {
-    // REQ-13. Added after the independent review (F-12).
+    // REQ-13.
     await openDeeper(page, "hopfield");
     await expect(page.locator('[data-testid="stored-count"]')).toHaveText("1");
     await button(page, "Remember this pattern").click();
@@ -95,6 +95,54 @@ test.describe("Hopfield network", () => {
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  });
+});
+
+test.describe("Perceptron", () => {
+  const status = (page) => page.locator('[data-testid="perceptron-status"]');
+  const press = (page, name) => page.locator('[data-testid="perceptron"]').getByRole("button", { name, exact: true }).click();
+  const wrong = (page) =>
+    page.locator('[data-testid="square"][data-group]').evaluateAll((els) => els.filter((e) => e.dataset.group !== e.dataset.answer).length);
+
+  test("learns the two groups, one correction at a time, until every example is right", async ({ page }) => {
+    // REQ-22
+    await openDeeper(page, "perceptron");
+    expect(await wrong(page)).toBeGreaterThan(0);
+    await press(page, "Learn");
+    await expect(status(page)).toContainText("Correction 1");
+    await expect(status(page)).toContainText("Learned", { timeout: 10_000 });
+    expect(await wrong(page)).toBe(0);
+    await expect(page.locator('[data-testid="boundary"]')).toBeVisible();
+  });
+
+  test("a square cycles through group A, group B and empty, and an impossible drawing is called out", async ({ page }) => {
+    // REQ-22, REQ-2 (reduced motion shows the end at once)
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openDeeper(page, "perceptron");
+    await press(page, "Clear");
+    const squares = page.locator('[data-testid="square"]');
+    await expect(squares.and(page.locator("[data-group]"))).toHaveCount(0);
+    await squares.nth(0).click();
+    await expect(squares.nth(0)).toHaveAttribute("data-group", "A");
+    await squares.nth(1).click();
+    await squares.nth(1).click();
+    await expect(squares.nth(1)).toHaveAttribute("data-group", "B");
+    await press(page, "Learn");
+    await expect(status(page)).toContainText("Learned", { timeout: 500 });
+    await squares.nth(2).click(); // A, B, A in one row: no line can split them
+    await press(page, "Learn");
+    await expect(status(page)).toContainText("no straight line", { timeout: 500 });
+  });
+
+  test("the 1969 card opens on XOR, which it cannot learn; axe is clean", async ({ page }) => {
+    // REQ-22, REQ-17
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openDeeper(page, "perceptrons-critique");
+    await press(page, "Learn");
+    await expect(status(page)).toContainText("no straight line");
+    expect(await wrong(page)).toBeGreaterThan(0);
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
   });
 });
 

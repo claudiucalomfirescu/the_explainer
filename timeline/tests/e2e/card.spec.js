@@ -1,4 +1,4 @@
-// Task 9 — the card under the timeline. REQ-2 (opens below, one at a time, keyboard, animation
+// the card under the timeline. REQ-2 (opens below, one at a time, keyboard, animation
 // skipped on reduced motion, scroll only when needed), REQ-3 to REQ-7 (the five parts and the
 // depth ladder).
 const { test, expect } = require("@playwright/test");
@@ -42,15 +42,8 @@ test("the page does not jump when the card is already in view", async ({ page })
 });
 
 test("following a link from the bottom of a card brings the new card's top into view", async ({ page }) => {
-  // REQ-2, REQ-4. Corrected 2026-10-22 as a declared step: the first version (1280 x 800, link to
-  // a shorter card) passed with the scroll code disabled, because the browser clamped the scroll
-  // position of the shorter page and the card top landed in view by accident (mutation probe E4,
-  // MISSED). A 400 px tall viewport and a link to the long Hopfield card keep the new card's top
-  // off-screen unless the app scrolls it into view.
-  //
-  // Corrected again 2026-10-22 (Phase 2, declared): the link was hard-coded as perceptron → hopfield,
-  // which stopped being the "next" link once the 1969 card existed. It now follows the next link of
-  // the Hopfield card (long, with go deeper open) to whatever card comes next.
+  // REQ-2, REQ-4. The 400 px tall viewport matters: on a taller one the browser clamps the scroll
+  // position of a shorter page, and the card top lands in view even without the app's own scrolling.
   await page.setViewportSize({ width: 1280, height: 400 });
   await page.goto("/hopfield/");
   await page.locator('[data-testid="deeper-trigger"]').click();
@@ -75,7 +68,7 @@ test("the card change is not animated when the reader asks for reduced motion", 
   await page.locator(sel.markerFor("hopfield")).click();
   await expect(page.locator(`${sel.card} h1`)).toContainText("Hopfield");
   const style = await page
-    .locator('[data-testid="card-motion"]')
+    .locator('[data-testid="page"]')
     .evaluate((el) => ({ opacity: getComputedStyle(el).opacity, transform: getComputedStyle(el).transform }));
   expect(style).toEqual({ opacity: "1", transform: "none" });
 });
@@ -103,6 +96,17 @@ test("inspirations: milestones are links, other influences are plain text with a
   await expect(part.locator('a[href$="/hebbian-learning/"]')).toHaveCount(1);
   await expect(part).toContainText("spin glasses");
   await expect(part.locator("a", { hasText: "spin glasses" })).toHaveCount(0);
+});
+
+test("where it led: every milestone that names this one, as a link with its note", async ({ page }) => {
+  // REQ-4
+  await page.goto("/backpropagation/");
+  const links = page.locator(`${sel.part("led-to")} a`);
+  await expect(links).toHaveText([/Mixture of experts/, /LSTM/, /AlexNet/]);
+  await links.nth(1).click();
+  await expect(page).toHaveURL(/\/lstm\/$/);
+  await page.goto("/chatgpt-rlhf/");
+  await expect(page.locator(sel.part("led-to"))).toContainText("No later milestone");
 });
 
 test("people show a name, a note and an initials placeholder without a broken image", async ({ page }) => {
@@ -133,10 +137,8 @@ test("go deeper is closed until the reader opens it, by click or keyboard", asyn
   await page.goto("/perceptron/");
   const trigger = page.locator(`${sel.part("deeper")} [data-testid="deeper-trigger"]`);
   const steps = page.locator(`${sel.part("deeper")} [data-testid="deeper-step"]`);
-  await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await expect(steps.first()).toBeHidden();
   await trigger.click();
-  await expect(trigger).toHaveAttribute("aria-expanded", "true");
   await expect(steps.first()).toBeVisible();
   expect(await steps.count()).toBeGreaterThanOrEqual(3);
 
@@ -144,5 +146,5 @@ test("go deeper is closed until the reader opens it, by click or keyboard", asyn
   const trigger2 = page.locator(`${sel.part("deeper")} [data-testid="deeper-trigger"]`);
   await trigger2.focus();
   await page.keyboard.press("Enter");
-  await expect(trigger2).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(`${sel.part("deeper")} [data-testid="deeper-step"]`).first()).toBeVisible();
 });

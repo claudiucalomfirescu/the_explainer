@@ -1,5 +1,5 @@
-// Task 31 — the same crawl on both builds (REQ-15): the root build as Vercel serves it, and the
-// GitHub Pages build served under /ai-history-timeline/. All URLs here are RELATIVE ("hopfield/",
+// the same crawl on both builds (REQ-15): the root build as Vercel serves it, and the
+// GitHub Pages build served under /the_explainer/. All URLs here are RELATIVE ("hopfield/",
 // not "/hopfield/"), so they resolve under each project's base URL.
 const { test, expect } = require("@playwright/test");
 const { sel } = require("./helpers");
@@ -11,13 +11,13 @@ test("every milestone page, image, share image and the animation load without a 
   page.on("response", (res) => {
     if (res.status() >= 400) failures.push(`${res.status()} ${res.url()}`);
   });
-  // Runtime errors that only show in the static export (independent review F-11).
+  // Runtime errors that only show in the static export.
   page.on("pageerror", (err) => failures.push(`pageerror ${err.message}`));
   page.on("console", (msg) => {
     if (msg.type() === "error") failures.push(`console ${msg.text()}`);
   });
   // Prefetches cancelled by the next navigation report net::ERR_ABORTED; that is not a broken
-  // resource (seen in the first red run, 2026-10-23). Every other network error counts.
+  // resource. Every other network error counts.
   page.on("requestfailed", (req) => {
     if (req.failure()?.errorText !== "net::ERR_ABORTED") failures.push(`failed ${req.failure()?.errorText} ${req.url()}`);
   });
@@ -49,7 +49,7 @@ test("every milestone page, image, share image and the animation load without a 
   }
 
   // Client-side navigation keeps the base path too, by click and by the Space-key handler
-  // (independent review F-08: Space was never tested on the Pages build).
+  // (Space was never tested on the Pages build).
   await page.goto("hopfield/");
   await page.locator(sel.markerFor("lstm")).click();
   await expect(page).toHaveURL(new URL("lstm/", base).href);
@@ -59,11 +59,10 @@ test("every milestone page, image, share image and the animation load without a 
   await expect(page.locator(`${sel.card} h1`)).toContainText("Word2vec");
 
   // The lesson screen loads under the base path, its links stay under it, and its share tags point
-  // to this host (REQ-21, Task 40).
+  // to this host (REQ-21).
   await page.goto("lesson/hopfield/");
   await expect(page.locator('[data-testid="lesson"] h1')).toBeVisible();
-  // The inspiration links live in a tab; open it so they are in the crawl (declared correction,
-  // Phase 6 report: probe W14 showed the tab's links were never checked).
+  // The inspiration links live in a tab; open it so they are in the crawl.
   await page.getByRole("tab", { name: "Where it came from" }).click();
   await expect(page.getByRole("tabpanel").locator('a[href^="/"]').first()).toBeVisible();
   const lessonHrefs = await page.locator('[data-testid="lesson"] a[href^="/"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")));

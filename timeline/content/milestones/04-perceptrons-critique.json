@@ -38,6 +38,7 @@
     }
   ],
   "deeper": {
+    "visual": "xor",
     "steps": [
       {
         "heading": "Local views",

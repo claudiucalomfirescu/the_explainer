@@ -1,4 +1,4 @@
-// Task 2 — schema rules on fixtures. Every rule has a fixture that must FAIL, and the failure must
+// schema rules on fixtures. Every rule has a fixture that must FAIL, and the failure must
 // name the field. REQ-9 (validated content), REQ-3 (idea limits), REQ-5 (person note limit),
 // REQ-6 (paper fields and summary length), REQ-7 (go-deeper step count), REQ-1 (era ids, short title).
 import { describe, expect, test } from "vitest";

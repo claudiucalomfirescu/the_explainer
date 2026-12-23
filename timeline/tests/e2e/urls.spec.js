@@ -1,4 +1,4 @@
-// Task 10 — one URL per milestone, history, and share tags. REQ-8.
+// one URL per milestone, history, and share tags. REQ-8.
 const { test, expect } = require("@playwright/test");
 const { sel } = require("./helpers");
 
@@ -11,11 +11,13 @@ test("opening a milestone URL directly shows that card, highlighted", async ({ p
   await expect(page.locator(sel.markerFor("hopfield"))).toHaveAttribute("aria-current", "true");
 });
 
-test("the home page opens on the first milestone", async ({ page }) => {
+test("the home page highlights no milestone and offers a start", async ({ page }) => {
   // REQ-8
   await page.goto("/");
-  await expect(page.locator(`${sel.card} h1`)).toContainText("artificial neuron");
-  await expect(page.locator(sel.markerFor("artificial-neuron"))).toHaveAttribute("aria-current", "true");
+  await expect(page.locator(sel.card)).toHaveCount(0);
+  await expect(page.locator(`${sel.marker}[aria-current]`)).toHaveCount(0);
+  await page.getByRole("link", { name: "Start in 1943" }).click();
+  await expect(page).toHaveURL(/\/artificial-neuron\/$/);
 });
 
 test("activating a marker changes the address, and Back returns to the previous card", async ({ page }) => {
@@ -54,7 +56,7 @@ test("every milestone page has its own title and share tags, and the share image
 });
 
 test("the home page and every milestone carry the full share-tag set, with a distinct image each", async ({ page, request }) => {
-  // REQ-8. Added after the independent review (F-07): a page-level openGraph replaced the
+  // REQ-8. a page-level openGraph replaced the
   // layout's, dropping og:site_name, og:locale and (on home) og:type; and a blank image for
   // every card would have passed.
   const meta = (name) => page.locator(`meta[property="${name}"]`).first().getAttribute("content");

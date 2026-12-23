@@ -14,7 +14,9 @@ export const ERAS = [
 export type EraId = (typeof ERAS)[number]["id"];
 const eraIds = ERAS.map((e) => e.id) as [EraId, ...EraId[]];
 
-export const VISUALS = ["hopfield", "transformer"] as const;
+/** The interactive parts a card can hold inside "go deeper" (components/deeper.tsx). */
+export const VISUALS = ["perceptron", "xor", "hopfield", "transformer"] as const;
+export type Visual = (typeof VISUALS)[number];
 
 /** Words separated by whitespace. */
 export function countWords(text: string): number {
@@ -123,7 +125,5 @@ export const personSchema = z
 export const peopleSchema = z.array(personSchema);
 
 export type Milestone = z.infer<typeof milestoneSchema>;
-export type CameFrom = z.infer<typeof cameFromSchema>;
-export type Paper = z.infer<typeof paperSchema>;
 export type Person = z.infer<typeof personSchema>;
 export type People = z.infer<typeof peopleSchema>;

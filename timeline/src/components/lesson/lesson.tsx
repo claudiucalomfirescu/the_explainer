@@ -1,12 +1,11 @@
 import Link from "next/link";
 import type { Content } from "@/lib/content";
 import { ERAS, type Milestone } from "@/lib/schema";
-import { LessonRail } from "./lesson-rail";
 import { LessonStage } from "./lesson-stage";
 import { LessonTabs, type TabContent } from "./lesson-tabs";
 
 /**
- * The lesson screen's frame (REQ-19): rail, header, the stage and steps (client), the text tabs
+ * The lesson screen's frame (REQ-19): header, the stage and steps (client), the text tabs
  * (client) and the era strip. Text comes from the milestone file, so the lesson and the card agree.
  */
 export function Lesson({ milestone: m, content }: { milestone: Milestone; content: Content }) {
@@ -29,8 +28,6 @@ export function Lesson({ milestone: m, content }: { milestone: Milestone; conten
 
   return (
     <div className="lesson" data-testid="lesson">
-      <LessonRail cardHref={`/${m.slug}/`} />
-
       <header className="lesson-head">
         <div>
           <p className="lesson-eyebrow">
@@ -38,9 +35,10 @@ export function Lesson({ milestone: m, content }: { milestone: Milestone; conten
           </p>
           <h1>{m.title}</h1>
         </div>
-        <p className="lesson-year" aria-hidden="true">
-          {m.yearLabel}
-        </p>
+        <nav aria-label="Lesson">
+          <Link href="/">Timeline</Link>
+          <Link href={`/${m.slug}/`}>Read as a card</Link>
+        </nav>
       </header>
 
       <LessonStage steps={m.deeper.steps} />

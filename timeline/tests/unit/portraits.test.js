@@ -1,4 +1,4 @@
-// Task 20 — portraits with credits (REQ-12). The schema must refuse a licence that is not free and
+// portraits with credits (REQ-12). The schema must refuse a licence that is not free and
 // credits that do not point to Wikimedia Commons; the real registry must hold at least one portrait
 // (so the browser checks have something to measure), and every portrait file must be a real, small
 // image on disk.
