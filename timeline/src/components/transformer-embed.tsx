@@ -2,7 +2,7 @@
 
 import { Play } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/button";
 import { asset } from "@/lib/paths";
 
 /**
@@ -12,8 +12,8 @@ import { asset } from "@/lib/paths";
 export function TransformerEmbed() {
   const [playing, setPlaying] = useState(false);
   return (
-    <div className="mt-6 rounded-lg border border-border bg-card p-4 sm:p-5">
-      <h3 className="text-base font-semibold">Watch it: a transformer predicting the next word</h3>
+    <div className="mt-6 rounded-lg border bg-card p-4 sm:p-5">
+      <h3 className="font-semibold">Watch it: a transformer predicting the next word</h3>
       <p className="mt-1">A 110-second animation, from cutting the sentence into tokens to choosing the next word.</p>
       {playing ? (
         <iframe
@@ -21,14 +21,16 @@ export function TransformerEmbed() {
           // clean URL (the local `serve` answered 301), while every host serves a folder's index.
           src={asset("explainers/transformer/")}
           title="Animated explainer: how a transformer predicts the next word"
-          className="mt-4 aspect-video w-full rounded-md border border-border bg-black"
+          className="mt-4 aspect-video w-full rounded-md border bg-black"
           allow="fullscreen"
         />
       ) : (
-        <Button type="button" data-testid="transformer-play" className="mt-4" onClick={() => setPlaying(true)}>
-          <Play aria-hidden="true" />
-          Play the animation
-        </Button>
+        <div className="mt-4">
+          <Button look="solid" data-testid="transformer-play" onClick={() => setPlaying(true)}>
+            <Play aria-hidden="true" className="size-4" />
+            Play the animation
+          </Button>
+        </div>
       )}
     </div>
   );

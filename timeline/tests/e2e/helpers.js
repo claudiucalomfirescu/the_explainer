@@ -10,7 +10,7 @@ const ERA_LABELS = [
   "Scale",
 ];
 
-const PART_ORDER = ["idea", "came-from", "who", "paper", "deeper"];
+const PART_ORDER = ["idea", "came-from", "who", "paper", "deeper", "led-to"];
 
 const sel = {
   timeline: '[data-testid="timeline"]',

@@ -1,4 +1,4 @@
-// Tasks 38, 39 and 40 — the Hopfield lesson screen. REQ-19 (the screen), REQ-20 (a real network
+// the Hopfield lesson screen. REQ-19 (the screen), REQ-20 (a real network
 // and an exact valley), REQ-21 (the lesson for everyone).
 // Expected text is read from the milestone file (the content, upstream of the code under test);
 // the letters H and T are typed here; era labels come from the spec (helpers.js).

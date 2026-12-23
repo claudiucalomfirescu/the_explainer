@@ -1,4 +1,4 @@
-// Task 6 — the real content/ folder. REQ-9: every file passes the schema and the cross-file
+// the real content/ folder. REQ-9: every file passes the schema and the cross-file
 // checks. REQ-1: each milestone sits in the era that the spec's REQ-1 table gives it. The expected
 // map below is typed from docs/spec.md (REQ-1 table), never derived from the content files.
 import { describe, expect, test } from "vitest";
@@ -23,7 +23,7 @@ const EXPECTED_ERA = {
   "chatgpt-rlhf": "scale",
 };
 
-// Phase 2, Task 15 — the brief's table (docs/brief.md, "The 15 milestones (v1)" plus the bonus
+// the brief's table (docs/spec.md, "The 15 milestones (v1)" plus the bonus
 // card), typed by hand from the brief. year = the brief's year column (the first year of a range);
 // people = the person ids for the names the brief gives; cites = the brief's "Inspired by"
 // numbers that are milestones, as slugs; moreAuthors = rows where the brief says "et al.".
@@ -72,7 +72,7 @@ const BRIEF = {
   "chatgpt-rlhf": { year: 2022, people: ["long-ouyang"], cites: ["gpt-scaling"], moreAuthors: true },
 };
 
-describe("v1 content is complete and matches the brief (Phase 2)", () => {
+describe("v1 content is complete and matches the brief", () => {
   const content = loadContent();
   const bySlug = new Map(content.milestones.map((m) => [m.slug, m]));
 

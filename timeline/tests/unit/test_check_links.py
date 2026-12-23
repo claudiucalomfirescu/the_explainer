@@ -1,4 +1,4 @@
-"""Task 16: the paper link checker (REQ-11). Network calls are injected fakes, so every verdict is
+"""The paper link checker (REQ-11). Network calls are injected fakes, so every verdict is
 driven by a planted response. A 403 from a publisher must never be reported as a pass.
 
 Run: python3 -I -m unittest discover -s tests/unit -p "test_*.py"

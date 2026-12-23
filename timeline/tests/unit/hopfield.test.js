@@ -1,18 +1,16 @@
-// Task 24 — the Hopfield model behind the interactive visual. REQ-13.
-// Expectations come from the spec gate's arithmetic (sessions/review-report-202610221751.md):
-// with one stored ±1 pattern of 25 neurons and Hebbian weights, asynchronous recall restores the
+// the Hopfield model behind the interactive visual. REQ-13.
+// Expectations: with one stored ±1 pattern of 25 neurons and Hebbian weights, asynchronous recall restores the
 // pattern exactly whenever at most 12 neurons are flipped; 13 flips lead to the inverse pattern.
 import { describe, expect, test } from "vitest";
-import { energy, recall, rng, sweep, train, updateNeuron } from "@/lib/hopfield";
+import { energy, flip, recall, shuffle, train, updateNeuron } from "@/lib/hopfield";
+import { rng } from "./rng";
 
 const N = 25;
 function randomPattern(rand) {
   return Array.from({ length: N }, () => (rand() < 0.5 ? -1 : 1));
 }
-function flip(pattern, k, rand) {
-  const idx = [...pattern.keys()].sort(() => rand() - 0.5).slice(0, k);
-  return pattern.map((s, i) => (idx.includes(i) ? -s : s));
-}
+const damage = (pattern, k, rand) => flip(pattern, shuffle([...pattern.keys()], rand).slice(0, k));
+const isStable = (w, s) => s.every((_, i) => !updateNeuron(w, s, i).changed);
 
 describe("weights", () => {
   test("are symmetric with a zero diagonal", () => {
@@ -44,9 +42,9 @@ describe("updates", () => {
       [1, 0, 0],
       [-1, 0, 0],
     ];
-    expect(updateNeuron(w, [-1, 1, -1], 0)).toEqual({ state: [1, 1, -1], changed: true }); // input 1 + 1 = 2
-    expect(updateNeuron(w, [1, 1, 1], 0)).toEqual({ state: [1, 1, 1], changed: false }); // input 1 - 1 = 0: keep
-    expect(updateNeuron(w, [-1, 1, 1], 0)).toEqual({ state: [-1, 1, 1], changed: false }); // input 0: keep -1
+    expect(updateNeuron(w, [-1, 1, -1], 0)).toEqual({ neuron: 0, state: [1, 1, -1], changed: true }); // input 1 + 1 = 2
+    expect(updateNeuron(w, [1, 1, 1], 0)).toEqual({ neuron: 0, state: [1, 1, 1], changed: false }); // input 1 - 1 = 0: keep
+    expect(updateNeuron(w, [-1, 1, 1], 0)).toEqual({ neuron: 0, state: [-1, 1, 1], changed: false }); // input 0: keep -1
   });
 
   test("no single update raises the energy", () => {
@@ -65,9 +63,7 @@ describe("updates", () => {
     // REQ-13
     const rand = rng(3);
     const p = randomPattern(rand);
-    const r = sweep(train([p]), p, [...p.keys()]);
-    expect(r.changed).toBe(0);
-    expect(r.state).toEqual(p);
+    expect(isStable(train([p]), p)).toBe(true);
   });
 });
 
@@ -79,9 +75,8 @@ describe("recall", () => {
       const p = randomPattern(rand);
       const w = train([p]);
       for (let k = 1; k <= 12; k++) {
-        const result = recall(w, flip(p, k, rand), rng(seed * 100 + k));
-        expect(result.state, `seed ${seed}, ${k} flips`).toEqual(p);
-        expect(result.sweeps.at(-1).changed).toBe(0);
+        const sweeps = recall(w, damage(p, k, rand), rng(seed * 100 + k));
+        expect(sweeps.at(-1).at(-1).state, `seed ${seed}, ${k} flips`).toEqual(p);
       }
     }
   });
@@ -92,9 +87,9 @@ describe("recall", () => {
       const rand = rng(seed);
       const p = randomPattern(rand);
       const w = train([p]);
-      const result = recall(w, flip(p, 13, rand), rng(seed));
-      expect(result.state).toEqual(p.map((s) => -s));
-      expect(sweep(w, result.state, [...p.keys()]).changed).toBe(0);
+      const end = recall(w, damage(p, 13, rand), rng(seed)).at(-1).at(-1).state;
+      expect(end).toEqual(p.map((s) => -s));
+      expect(isStable(w, end)).toBe(true);
     }
   });
 
@@ -102,10 +97,10 @@ describe("recall", () => {
     // REQ-13 (the widget announces these steps)
     const rand = rng(5);
     const p = randomPattern(rand);
-    const result = recall(train([p]), flip(p, 6, rand), rng(5));
-    expect(result.sweeps.length).toBeGreaterThanOrEqual(2);
-    expect(result.sweeps[0].changed).toBeGreaterThan(0);
-    expect(result.sweeps.at(-1).changed).toBe(0);
-    expect(result.sweeps.every((s) => s.state.length === N)).toBe(true);
+    const sweeps = recall(train([p]), damage(p, 6, rand), rng(5));
+    expect(sweeps.length).toBeGreaterThanOrEqual(2);
+    expect(sweeps[0].some((s) => s.changed)).toBe(true);
+    for (const sweep of sweeps) expect(new Set(sweep.map((s) => s.neuron)).size, "each neuron once a sweep").toBe(N);
+    expect(sweeps.at(-1).some((s) => s.changed)).toBe(false);
   });
 });

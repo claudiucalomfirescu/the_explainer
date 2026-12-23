@@ -18,10 +18,10 @@ export default function TimelineLayout({ children }: { children: React.ReactNode
   return (
     <>
       <a
-        href="#card"
-        className="sr-only rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
+        href="#content"
+        className="sr-only rounded-md bg-primary px-3 py-2 text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
       >
-        Skip to the milestone card
+        Skip to the content
       </a>
       <header className="mx-auto max-w-6xl px-4 pt-8 pb-5 sm:px-6">
         <p className="font-heading text-2xl font-semibold sm:text-3xl">

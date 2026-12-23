@@ -1,4 +1,4 @@
-// Task 4 — cross-file validation. Each rule has a planted failure, and each error names the file
+// cross-file validation. Each rule has a planted failure, and each error names the file
 // and the field. REQ-9 (build fails on inconsistent content), REQ-4 (inspirations resolve and are
 // earlier), REQ-5 (people exist), REQ-12 (portrait files exist).
 import { describe, expect, test } from "vitest";

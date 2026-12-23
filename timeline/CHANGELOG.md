@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-23
+
+- The home page is now a map of how the ideas connect. Each card ends with "Where it led".
+- New interactive perceptron on the 1958 card, and the same one facing XOR on the 1969 card.
+- The Hopfield lesson has a larger stage and plain links instead of a side menu.
+- Simpler code: native elements and CSS replace shadcn/ui, Base UI, Motion and three helper packages; the
+  two Hopfield visuals share one model and one player. Next.js 16.5.3 fixes the known advisories in 16.4.2.
+- The scrambles use a fair shuffle; sorting by random numbers favoured some neurons.
+- The publishing workflow tests every change and passes while GitHub Pages is off. The site's path on
+  Pages is `/the_explainer/`.
+- Removed the planning files, review logs, mock-ups and one-off scripts; they stay in git history.
+
 ## 2026-10-22
 
 - Initialized the project with `/prax-init` (app path) for a `/prax-app` run. Brief copied to

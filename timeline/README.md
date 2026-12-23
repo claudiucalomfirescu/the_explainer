@@ -1,63 +1,61 @@
-# AI History Timeline
+# From neurons to ChatGPT
 
-Part of [the_explainer](../README.md); this app lives in `timeline/`. Run every command below from this folder.
+An interactive timeline of the 16 ideas that led to today's language models, from the artificial neuron
+of 1943 to ChatGPT in 2022. Each idea starts in plain words and goes as deep as you like, down to the
+original paper.
 
-A small public web app that tells the story of the ideas that led to today's large language
-models, from the artificial neuron of 1943 to ChatGPT in 2022. Every milestone opens a card that
-starts in plain words and lets the reader drill down to the mechanics and the original paper.
+![The home page: sixteen ideas joined by arcs. Backpropagation is picked, with what it builds on in blue and what it led to in orange](docs/images/map.png)
 
-**State:** see `docs/status.md` (frontmatter header).
+## What you can do
 
-## Scope (v1)
+**See how the ideas connect.** Point at an idea to see everything it builds on and everything it led to.
 
-- 15 milestones plus a bonus mixture-of-experts card, grouped into seven eras on a horizontal
-  timeline.
-- One shareable URL per milestone (for example `/hopfield/`).
-- Static site: no server. Targets Vercel and GitHub Pages.
+**Teach a perceptron.** Place two groups of examples and watch the 1958 learning rule move its line one
+mistake at a time. Then try XOR, the standard example of what no single line can do.
 
-v1.1 adds one lesson screen, `/lesson/hopfield/`: the Hopfield network and its energy valley on a
-single dark screen, with the card's text in tabs and every milestone in a strip
-(`docs/concept-lesson-layout.md`, ADR-004).
+![A perceptron learning to separate circles from diamonds in five corrections](docs/images/perceptron.gif)
 
-The project brief is `docs/brief.md` (copied from the starter kit, 2026-10-22). To publish the
-site, follow `docs/deploy.md`.
+**Damage a memory and watch it heal.** The Hopfield lesson runs a real 25-neuron network beside its
+energy valley.
 
-## Key folders
+![The Hopfield lesson: a network holding the letter H, and a ball on its energy curve](docs/images/lesson.png)
 
-| Folder | What it holds |
-|---|---|
-| `content/milestones/` | One JSON file per milestone: the content, kept apart from the code |
-| `public/images/people/` | Portraits, one file per person; credits in `content/people.json` |
-| `public/explainers/transformer/` | The copied transformer animation (see "Copied material") |
-| `../.github/workflows/` | The GitHub Pages workflow (at the repository root; builds this folder) |
-| `src/` | The Next.js app (App Router, static export) |
-| `tests/` | Content tests (Vitest) and browser tests (Playwright) |
-| `scripts/` | One-off checks, for example the paper-link checker |
-| `docs/` | Spec, plan, architecture, tasks, status, ADRs |
+**Read the story.** Every card has the same parts: the idea, where it came from, who, the paper, how it
+works, and where it led.
 
-## How it runs
+![The Hopfield network's card](docs/images/card.png)
+
+## Run it
+
+You need Node 24 and pnpm.
 
 ```bash
+cd timeline
 pnpm install
-pnpm dev          # local development on http://localhost:3000
-pnpm build        # static export into out/
-pnpm test         # unit and content tests (Vitest)
-pnpm test:e2e     # browser tests against out/ (run pnpm build first); uses the installed Google Chrome
-pnpm test:hosts   # builds and crawls the GitHub Pages variant, then the root variant
-pnpm build:pages  # the GitHub Pages variant (base path /ai-history-timeline)
-pnpm test:py      # link-checker tests (Python, no network)
-pnpm check:links  # live paper link and metadata check; rewrites docs/link-check.md
-python3 -I scripts/find_portraits.py      # free portrait candidates from Wikidata/Commons (no download)
-python3 -E scripts/fetch_portraits.py fetch|build reports/portraits-raw-<ts>   # approved portraits only (needs Pillow)
-python3 -I scripts/run_probes.py "$PWD"   # mutation probes: each planted defect must turn a test red
+pnpm dev        # http://localhost:3000
 ```
 
-## Copied material
+| Command | What it does |
+|---|---|
+| `pnpm build` | Writes the static site to `out/`; `pnpm serve:out` serves it |
+| `pnpm test` | Unit and content tests |
+| `pnpm test:e2e` | Browser tests against `out/` (needs Google Chrome) |
+| `pnpm screenshots` | Retakes the pictures above |
 
-- `public/explainers/transformer/index.html` is a byte-for-byte copy of
-  `Test/transformer-explainer/index.html` in the AI_Projects workspace, copied 2026-10-23
-  (SHA-256 `a43456b6c32383be37e5042e33279d3335ddac574fc47527f49169a98a559c38`). Never edit it
-  here: rebuild the source project and copy the file again (ADR-003).
+## Add or change a milestone
 
-`NEXT_PUBLIC_SITE_URL` sets the absolute address used in share previews (default
-`http://localhost:4173`); set it per host when deploying (Phase 5).
+Each milestone is one JSON file in `content/milestones/`. Add a file, run `pnpm build`, and it appears on
+the timeline, the map and the cards of the ideas it cites. The build stops and names the file and field if
+something is missing, too long, or cites an idea that does not exist yet. The tests list the expected
+milestones, so add the new one to `tests/unit/content.test.js` too.
+
+People and their portraits are in `content/people.json`. Only free licences are accepted, and the credit
+shows under each portrait.
+
+## More
+
+- [How it is built](docs/architecture.md) and [what it must do](docs/spec.md)
+- [Publishing the site](docs/deploy.md): GitHub Pages or Vercel
+- [Paper links, checked](docs/link-check.md)
+
+Part of [The Explainer](../README.md).

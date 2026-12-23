@@ -1,4 +1,4 @@
-// Task 20 — portraits on every card. REQ-12 (loads, alt names the person, credit with licence and
+// portraits on every card. REQ-12 (loads, alt names the person, credit with licence and
 // source links) and the REQ-16 credits clause (credit text at least 12 px at 375 px wide).
 const { test, expect } = require("@playwright/test");
 const { sel, pageOverflows } = require("./helpers");

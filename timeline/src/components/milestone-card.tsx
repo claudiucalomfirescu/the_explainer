@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
-import type { Content } from "@/lib/content";
+import { type Content, ledTo } from "@/lib/content";
 import { hasLesson } from "@/lib/lessons";
 import { ERAS, type Milestone } from "@/lib/schema";
 import { Deeper } from "./deeper";
@@ -14,8 +14,20 @@ function PartHeading({ id, children }: { id: string; children: React.ReactNode }
   );
 }
 
+/** Another milestone in "where it came from" or "where it led", with a line on the connection (REQ-4). */
+function MilestoneLink({ milestone: m, note }: { milestone: Milestone; note: string }) {
+  return (
+    <li>
+      <Link href={`/${m.slug}/`} scroll={false} className="font-semibold text-primary underline underline-offset-4 hover:no-underline">
+        {m.title} ({m.yearLabel})
+      </Link>
+      <p className="mt-0.5">{note}</p>
+    </li>
+  );
+}
+
 /**
- * The card: five parts in a fixed order (REQ-3 to REQ-7). Parts 1 to 4 are open; part 5 is
+ * The card: five parts in a fixed order (REQ-3 to REQ-7), then what the idea led to. Part 5 is
  * behind one click (the depth ladder).
  */
 export function MilestoneCard({ milestone: m, content }: { milestone: Milestone; content: Content }) {
@@ -24,6 +36,7 @@ export function MilestoneCard({ milestone: m, content }: { milestone: Milestone;
   const prev = content.milestones[index - 1];
   const next = content.milestones[index + 1];
   const bySlug = new Map(content.milestones.map((x) => [x.slug, x]));
+  const after = ledTo(m.slug);
   const id = (part: string) => `${m.slug}-${part}`;
 
   return (
@@ -46,19 +59,9 @@ export function MilestoneCard({ milestone: m, content }: { milestone: Milestone;
       <section data-part="came-from" aria-labelledby={id("came-from")} className="mt-10">
         <PartHeading id={id("came-from")}>Where it came from</PartHeading>
         <ul className="space-y-3">
-          {m.cameFrom.length === 0 && <li>This is where the story starts.</li>}
           {m.cameFrom.map((source) =>
             "milestone" in source ? (
-              <li key={source.milestone}>
-                <Link
-                  href={`/${source.milestone}/`}
-                  scroll={false}
-                  className="font-semibold text-primary underline underline-offset-4 hover:no-underline"
-                >
-                  {bySlug.get(source.milestone)?.title} ({bySlug.get(source.milestone)?.yearLabel})
-                </Link>
-                <p className="mt-0.5">{source.note}</p>
-              </li>
+              <MilestoneLink key={source.milestone} milestone={bySlug.get(source.milestone)!} note={source.note} />
             ) : (
               <li key={source.label}>
                 <span className="font-semibold">{source.label}</span>
@@ -88,7 +91,7 @@ export function MilestoneCard({ milestone: m, content }: { milestone: Milestone;
         <PartHeading id={id("paper")}>{m.papers.length > 1 ? "The papers" : "The paper"}</PartHeading>
         <div className="space-y-4">
           {m.papers.map((paper) => (
-            <div key={paper.url} className="rounded-lg border border-border bg-card p-4 sm:p-5">
+            <div key={paper.url} className="rounded-lg border bg-card p-4 sm:p-5">
               <p className="font-heading text-lg leading-snug font-semibold">
                 <a href={paper.url} className="underline decoration-primary/40 underline-offset-4 hover:decoration-primary">
                   {paper.title}
@@ -115,7 +118,17 @@ export function MilestoneCard({ milestone: m, content }: { milestone: Milestone;
         )}
       </section>
 
-      <nav aria-label="Previous and next milestone" className="mt-12 flex flex-wrap justify-between gap-4 border-t border-border pt-6">
+      <section data-part="led-to" aria-labelledby={id("led-to")} className="mt-10">
+        <PartHeading id={id("led-to")}>Where it led</PartHeading>
+        {after.length === 0 && <p>No later milestone on this timeline builds on it.</p>}
+        <ul className="space-y-3">
+          {after.map(({ milestone, note }) => (
+            <MilestoneLink key={milestone.slug} milestone={milestone} note={note} />
+          ))}
+        </ul>
+      </section>
+
+      <nav aria-label="Previous and next milestone" className="mt-12 flex flex-wrap justify-between gap-4 border-t pt-6">
         {prev ? (
           <Link href={`/${prev.slug}/`} scroll={false} className="inline-flex items-center gap-2 font-medium text-primary hover:underline">
             <ArrowLeft aria-hidden="true" className="size-4" />

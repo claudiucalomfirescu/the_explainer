@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { useReducedMotion } from "motion/react";
+import { prefersReducedMotion } from "@/lib/playback";
 import { ERAS } from "@/lib/schema";
 
 export type TimelineMilestone = {
@@ -16,14 +16,12 @@ export type TimelineMilestone = {
 };
 
 /**
- * The horizontal era timeline (REQ-1). It lives in the root layout, so it stays mounted across
+ * The horizontal era timeline (REQ-1). It lives in the (timeline) layout, so it stays mounted across
  * navigations and keeps its own scroll position; the active marker comes from the URL (REQ-8).
  */
 export function Timeline({ milestones }: { milestones: TimelineMilestone[] }) {
-  const segment = useSelectedLayoutSegment();
-  const active = segment ?? milestones[0]?.slug;
+  const active = useSelectedLayoutSegment(); // null on the home page
   const router = useRouter();
-  const reduce = useReducedMotion();
   const stripRef = useRef<HTMLDivElement>(null);
   const positioned = useRef(false);
 
@@ -40,11 +38,11 @@ export function Timeline({ milestones }: { milestones: TimelineMilestone[] }) {
     const m = marker.getBoundingClientRect();
     if (m.left >= s.left && m.right <= s.right) return;
     const left = strip.scrollLeft + (m.left - s.left) - (s.width - m.width) / 2;
-    strip.scrollTo({ left, behavior: first || reduce ? "instant" : "smooth" });
-  }, [active, reduce]);
+    strip.scrollTo({ left, behavior: first || prefersReducedMotion() ? "instant" : "smooth" });
+  }, [active]);
 
   return (
-    <nav aria-label="Timeline of milestones" data-testid="timeline" className="border-y border-border bg-card/70">
+    <nav aria-label="Timeline of milestones" data-testid="timeline" className="border-y bg-card/70">
       <div ref={stripRef} data-testid="timeline-strip" className="timeline-strip overflow-x-auto overscroll-x-contain">
         <ol className="mx-auto flex w-max min-w-full gap-0 px-4 py-4 sm:px-6">
           {ERAS.map((era) => {
@@ -54,15 +52,12 @@ export function Timeline({ milestones }: { milestones: TimelineMilestone[] }) {
                 key={era.id}
                 data-testid="era"
                 data-era-id={era.id}
-                className="flex flex-col border-l border-border pr-3 pl-3 first:border-l-0 first:pl-0"
+                className="flex flex-col border-l pr-3 pl-3 first:border-l-0 first:pl-0"
               >
                 <span data-testid="era-label" className="text-sm font-semibold text-muted-foreground">
                   {era.label}
                 </span>
                 <ol className="relative mt-3 flex gap-2 before:absolute before:inset-x-0 before:top-[7px] before:h-px before:bg-border">
-                  {items.length === 0 && (
-                    <li className="w-28 pt-6 text-sm text-muted-foreground italic">More soon</li>
-                  )}
                   {items.map((m) => {
                     const isActive = m.slug === active;
                     const href = `/${m.slug}/`;
@@ -83,7 +78,7 @@ export function Timeline({ milestones }: { milestones: TimelineMilestone[] }) {
                               router.push(href, { scroll: false });
                             }
                           }}
-                          className="group relative flex w-36 flex-col items-start gap-1 rounded-md px-1.5 pb-2 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[current=true]:bg-accent"
+                          className="group relative flex w-36 flex-col items-start gap-1 rounded-md px-1.5 pb-2 text-left transition-colors hover:bg-muted aria-[current=true]:bg-accent"
                         >
                           <span
                             aria-hidden="true"

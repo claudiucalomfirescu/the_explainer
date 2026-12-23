@@ -3,7 +3,7 @@ import { ogImage } from "@/lib/og";
 
 // Share images are written at build time as /og/<slug>.png (and /og/site.png). The .png extension
 // matters: the file-convention route (opengraph-image) is exported without one, and static hosts
-// then serve it with no image content type (REQ-8, found by the share-tag test on 2026-10-22).
+// then serve it with no image content type (REQ-8).
 export const dynamic = "force-static";
 export const dynamicParams = false;
 

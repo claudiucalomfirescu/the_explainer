@@ -71,3 +71,10 @@ export function getContent(): Content {
 export function getMilestone(slug: string): Milestone | undefined {
   return getContent().milestones.find((m) => m.slug === slug);
 }
+
+/** The milestones that name this one as an inspiration, with the note each gives (REQ-4). */
+export function ledTo(slug: string): { milestone: Milestone; note: string }[] {
+  return getContent().milestones.flatMap((milestone) =>
+    milestone.cameFrom.flatMap((c) => ("milestone" in c && c.milestone === slug ? [{ milestone, note: c.note }] : [])),
+  );
+}

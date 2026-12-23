@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { JetBrains_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Lesson } from "@/components/lesson/lesson";
 import { getContent, getMilestone } from "@/lib/content";
 import { LESSON_SLUGS } from "@/lib/lessons";
 import { OG_BASE, ogImageMeta } from "@/lib/og";
 import "../lesson.css";
+
+// Labels on the lesson screen; loaded here so that the card pages do not pay for it.
+const mono = JetBrains_Mono({ variable: "--font-mono-lesson", subsets: ["latin"] });
 
 // Only milestones with a lesson are written; any other /lesson/<slug>/ is the 404 page (REQ-19).
 export const dynamicParams = false;
@@ -33,5 +37,9 @@ export default async function LessonPage({ params }: PageProps<"/lesson/[slug]">
   const { slug } = await params;
   const m = getMilestone(slug);
   if (!m) notFound();
-  return <Lesson milestone={m} content={getContent()} />;
+  return (
+    <div className={mono.variable}>
+      <Lesson milestone={m} content={getContent()} />
+    </div>
+  );
 }

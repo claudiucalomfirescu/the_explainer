@@ -1,5 +1,4 @@
-// Task 11 — phone width. REQ-16. The credits ≥ 12 px clause is tested in Phase 3 (Task 20), when
-// credit lines exist.
+// Phone width. REQ-16. The size of the credits is checked in portraits.spec.js.
 const { test, expect } = require("@playwright/test");
 const { sel, pageOverflows } = require("./helpers");
 
@@ -10,7 +9,7 @@ const PILOT = ["artificial-neuron", "hebbian-learning", "perceptron", "hopfield"
 test("control: the overflow check catches a planted 600 px element", async ({ page }) => {
   // REQ-16 (proves the check below can fail)
   // Planted after hydration and into <body>, which React does not reconcile: planted into <main>
-  // before hydration, React could remove it and the control would flake (independent review F-03).
+  // before hydration, React could remove it and the control would flake.
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => {
@@ -50,7 +49,7 @@ test("the timeline strip scrolls sideways and keeps the active marker in view", 
 });
 
 test("card body text is at least 16 px on every card, go deeper and its visuals included", async ({ page }) => {
-  // REQ-16. Widened from /perceptron/ alone after the independent review (F-05).
+  // REQ-16.
   await page.goto("/");
   const slugs = await page.locator(sel.marker).evaluateAll((els) => els.map((e) => e.dataset.slug));
   expect(slugs.length).toBe(16);

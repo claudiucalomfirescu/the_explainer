@@ -45,7 +45,7 @@ export function Person({ person, note }: { person: PersonData; note: string }) {
         </span>
       )}
       <div>
-        <h3 className="text-base font-semibold">{name}</h3>
+        <h3 className="font-semibold">{name}</h3>
         <p className="mt-1">{note}</p>
       </div>
     </li>

@@ -1,4 +1,4 @@
-// Task 12 — accessibility. REQ-17.
+// accessibility. REQ-17.
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
 const { sel } = require("./helpers");
@@ -12,7 +12,7 @@ async function seriousFindings(page) {
 
 test("control: axe reports a planted unlabelled button", async ({ page }) => {
   // REQ-17 (proves the scan below can fail)
-  // Planted after hydration into <body> (independent review F-03: planting into <main> before
+  // Planted after hydration into <body> (planting into <main> before
   // hydration made this control flaky).
   await page.goto("/");
   await page.waitForLoadState("networkidle");
@@ -25,7 +25,17 @@ test("control: axe reports a planted unlabelled button", async ({ page }) => {
   expect((await seriousFindings(page)).length).toBeGreaterThan(0);
 });
 
-for (const path of ["/", "/perceptron/"]) {
+test("axe finds nothing serious or critical on the home page", async ({ page }) => {
+  // REQ-17, REQ-23
+  await page.goto("/");
+  await expect(page.locator('[data-testid="idea"]')).toHaveCount(16);
+  expect(await seriousFindings(page)).toEqual([]);
+  await page.locator('[data-testid="idea"]').nth(6).hover();
+  await page.waitForTimeout(300); // the colours fade over 150 ms
+  expect(await seriousFindings(page)).toEqual([]);
+});
+
+for (const path of ["/artificial-neuron/", "/perceptron/"]) {
   test(`axe finds nothing serious or critical on ${path}`, async ({ page }) => {
     // REQ-17. The card check guards against scanning a 404 page, which passed in the red run
     // against the bare scaffold (2026-10-22).
@@ -59,7 +69,7 @@ test("keyboard: Tab reaches a marker, and it shows a focus indicator", async ({ 
 });
 
 test("every interactive control on the deeper cards shows a focus indicator", async ({ page }) => {
-  // REQ-17. Added after the independent review (F-05): only a timeline marker was checked.
+  // REQ-17. only a timeline marker was checked.
   const shows = () =>
     page.evaluate(() => {
       const s = getComputedStyle(document.activeElement);
@@ -67,6 +77,7 @@ test("every interactive control on the deeper cards shows a focus indicator", as
     });
   for (const [slug, selectors] of [
     ["hopfield", ['[data-testid="deeper-trigger"]', '[data-testid="neuron"]', '[data-testid="hopfield"] button:not([data-testid="neuron"])']],
+    ["perceptron", ['[data-testid="square"]', '[data-testid="perceptron"] button:not([data-testid="square"])']],
     ["transformer", ['[data-testid="transformer-play"]']],
   ]) {
     await page.goto(`/${slug}/`);
@@ -83,9 +94,9 @@ test("every interactive control on the deeper cards shows a focus indicator", as
 });
 
 test("the skip link lands in the card", async ({ page }) => {
-  // REQ-17. Added after the independent review (F-09).
+  // REQ-17.
   await page.goto("/hopfield/");
-  const skip = page.getByRole("link", { name: "Skip to the milestone card" });
+  const skip = page.getByRole("link", { name: "Skip to the content" });
   const hash = await skip.getAttribute("href");
   await expect(page.locator(hash)).toHaveCount(1);
   await skip.focus();
