@@ -11,7 +11,7 @@
 | | Start here | What you get |
 |---|---|---|
 | <img src="explainers/neuron/how-it-works/keyframes/b8.png" width="260" alt="One artificial neuron: three weighted inputs, a sum, an S-curve and the output 0.57"> | **[The artificial neuron](explainers/neuron/neuron.md)** | How three inputs become one decision. A 7-minute read and a 56-second animation. |
-| <img src="explainers/learning/how-it-works/keyframes/b5.png" width="260" alt="A small network: each of its six connections has received its own nudge"> | **[How a network learns from a mistake](explainers/learning/learning.md)** | Backpropagation without formulas. A 8-minute read and a 67-second animation. |
+| <img src="explainers/learning/how-it-works/keyframes/b5.png" width="260" alt="A small network: each of its six connections has received its own nudge"> | **[How a network learns from a mistake](explainers/learning/learning.md)** | Backpropagation without formulas. An 8-minute read and a 67-second animation. |
 
 The animations on those pages are recordings. To pause, scrub and jump between steps, download the animation's `index.html` and open it in a browser. It is one file and works offline.
 
