@@ -90,8 +90,10 @@ function startPlayer() {
   }
   function toggle() {
     if (!tl.paused()) tl.pause();
-    else if (tl.time() >= total) tl.restart();
-    else tl.play();
+    else {
+      if (tl.time() >= total) seek(0); // not tl.restart(), which would leave the number labels at their last values
+      tl.play();
+    }
     sync();
   }
 

@@ -17,7 +17,13 @@ An artificial neuron is a tiny decision-maker. It weighs several signals, adds t
 ## How-it-works candidates
 
 - **"A signal passing through one neuron"**: three inputs travel along connections of different strength and get added up. One output comes out. Then one input changes, and the output changes with it. (concepts #2-#5)
-- **"A neuron learning"** (next episode, not covered in this text): after a wrong answer, the connection strengths shift a little so the next answer is closer.
+- **"A network learning from one mistake"** (next episode, covered in [How a network learns from a mistake](../learning/learning.md)): after a wrong answer, the connection strengths shift a little so the next answer is closer.
+
+## Watch it
+
+![Three inputs are weighted, added up with a bias and squeezed into the output 0.57. When "tired" drops from 0.90 to 0.10, the output rises to 0.70.](how-it-works/preview.gif)
+
+To pause, scrub or jump to a beat, download [`how-it-works/index.html`](how-it-works/index.html) and open it in a browser.
 
 ## 1. Signals as numbers (Brief)
 
@@ -144,7 +150,7 @@ An artificial neuron is a tiny decision-maker. It weighs several signals, adds t
 ### Why it matters
 - Large language models such as ChatGPT or Claude contain millions of units like this, connected by billions of weights.
 - Their building blocks differ in detail (different activations, plus other parts such as attention), but the weigh-and-add idea is the same.
-- Next step: connect neurons in layers, then let the network learn its weights.
+- Next step: connect neurons in layers, then let the network learn its weights. See [How a network learns from a mistake](../learning/learning.md).
 
 ### Check yourself
 1. If every weight were zero, what would the output depend on?

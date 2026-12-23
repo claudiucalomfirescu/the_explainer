@@ -2,7 +2,7 @@
 // Usage: node tools/how-it-works/check.js <dir> [<dir> ...]   (needs Playwright + Chromium)
 //
 // Fails if: the page throws; the numbers in the page differ from the JSON in mechanism.md; labels overlap
-// or leave the stage; or the picture at any beat is different when you scrub back to it from the end.
+// or leave the stage; or a beat looks different when you come back to it from the end.
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
@@ -61,12 +61,17 @@ async function check(browser, dir) {
     forward.push(await page.evaluate(picture));
     problems.push(...(await page.evaluate(labelProblems)).map((p) => `${b.id}: ${p}`));
   }
+  // Return to each beat from the end in both ways a viewer can: drag the scrubber back, or press Replay.
+  const ways = { "scrubbing back": () => {}, Replay: () => page.click("#play") };
   for (const [i, b] of beats.entries()) {
-    await seek(1e6);
-    await seek(b.start + b.dur - 0.4);
-    const back = await page.evaluate(picture);
-    const gone = forward[i].filter((line) => !back.includes(line)), extra = back.filter((line) => !forward[i].includes(line));
-    if (gone.length + extra.length) problems.push(`${b.id}: different after scrubbing back:\n    missing ${gone.join(", ") || "nothing"}\n    extra ${extra.join(", ") || "nothing"}`);
+    for (const [way, act] of Object.entries(ways)) {
+      await seek(1e6);
+      await act();
+      await seek(b.start + b.dur - 0.4);
+      const back = await page.evaluate(picture);
+      const missing = forward[i].filter((line) => !back.includes(line)), extra = back.filter((line) => !forward[i].includes(line));
+      if (missing.length + extra.length) problems.push(`${b.id}: different after ${way}:\n    missing ${missing.join(", ") || "nothing"}\n    extra ${extra.join(", ") || "nothing"}`);
+    }
   }
   await page.close();
   console.log(`${dir}: ${beats.length} beats, ${problems.length ? "PROBLEMS\n  " + problems.join("\n  ") : "ok"}`);

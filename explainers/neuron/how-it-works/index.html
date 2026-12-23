@@ -19,7 +19,7 @@ main{max-width:1200px;margin:0 auto}
 #stage svg{position:absolute;left:0;top:0}
 .title{position:absolute;left:60px;top:50px;margin:0;font-size:22px;font-weight:400;line-height:normal;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .lbl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:24px;letter-spacing:.02em;color:var(--muted);opacity:0}
-.lbl.name{font-size:22px;text-transform:lowercase}
+.lbl.name{font-size:22px}
 .lbl.val{font-size:28px;color:var(--text);font-variant-numeric:tabular-nums;font-weight:500}
 .lbl.small{font-size:20px}
 .lbl.teal{color:var(--teal)} .lbl.coral{color:var(--coral)} .lbl.amber{color:var(--amber)}
@@ -158,8 +158,10 @@ function startPlayer() {
   }
   function toggle() {
     if (!tl.paused()) tl.pause();
-    else if (tl.time() >= total) tl.restart();
-    else tl.play();
+    else {
+      if (tl.time() >= total) seek(0); // not tl.restart(), which would leave the number labels at their last values
+      tl.play();
+    }
     sync();
   }
 

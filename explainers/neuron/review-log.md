@@ -41,3 +41,9 @@ Two bugs were found and fixed:
 - The "out" label overlapped the neuron border, and the bias tab overlapped the "add up" label.
 
 Final frames are in `how-it-works/keyframes/`. All numbers on screen match the state model.
+
+## Rebuild (2026-12-23)
+
+The visual moved to the shared stage and player. Frames of all nine beats were compared with the old ones: the only intended difference is the "out" label, which now sits below the dashed line instead of on the curve. Two old bugs were fixed, both seen only when going back:
+- The dashed output line was missing after scrubbing back into beat 9.
+- Replay kept the last values in the number labels.
