@@ -48,6 +48,10 @@ export function PerceptronWidget({ start }: { start: keyof typeof DRAWINGS }) {
 
   const teach = () => {
     if (running) return;
+    if (!examples.length) {
+      setStatus("There is nothing to learn from yet. Click some squares first.");
+      return;
+    }
     const { corrections, solved } = learn(examples);
     const shown = corrections.slice(0, SHOWN);
     const count = `${corrections.length} correction${corrections.length === 1 ? "" : "s"}`;

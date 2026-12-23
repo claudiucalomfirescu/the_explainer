@@ -122,6 +122,8 @@ test.describe("Perceptron", () => {
     await press(page, "Clear");
     const squares = page.locator('[data-testid="square"]');
     await expect(squares.and(page.locator("[data-group]"))).toHaveCount(0);
+    await press(page, "Learn");
+    await expect(status(page)).toContainText("nothing to learn from");
     await squares.nth(0).click();
     await expect(squares.nth(0)).toHaveAttribute("data-group", "A");
     await squares.nth(1).click();

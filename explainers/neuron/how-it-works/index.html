@@ -270,17 +270,20 @@ function addUp(r, at, step, dur) {
     moveBar(i ? r.running[i - 1] : 0, v, at + i * step, dur);
   });
 }
-function applyBias(r, at, dur) { // the tab slides up to the bar, then pushes it down
+function applyBias(r, at, dur) { // the tab slides up to the bar, pushes it down, and is back at rest a little later
   tl.to(biasTab, { attr: { y: barY(r.sum) - 5 }, duration: dur }, at);
   tl.to(biasTab, { attr: { y: barY(r.total) - 5 }, duration: dur }, at + dur + 0.1);
   moveBar(r.sum, r.total, at + dur + 0.1, dur);
+  hide(biasTab, at + 2 * dur + 0.2, 0.2);
+  tl.set(biasTab, { attr: { y: BIAS_REST } }, at + 2 * dur + 0.5);
+  show(biasTab, at + 2 * dur + 0.6, 0.3, 0.3);
 }
 function readCurve(r, i, at, dur) { // right along the axis, up to the curve, across to the output side
   const x = totalX(r.total), y = curveY(r.total);
   tl.to(dot, { attr: { cx: x }, duration: dur }, at);
   show(curveIn[i], at + dur * 0.7, 0.2);
   tl.to(dot, { attr: { cy: y }, duration: dur * 0.8 }, at + dur);
-const line = { x1: x, y1: y, y2: y };
+  const line = { x1: x, y1: y, y2: y };
   tl.fromTo(height, { attr: { ...line, x2: x }, opacity: 1 }, { attr: { ...line, x2: AXES.right + 10 }, opacity: 1, duration: dur * 0.6, immediateRender: false }, at + dur * 1.8);
   show(curveOut[i], at + dur * 2.2, 0.2);
 }
@@ -339,9 +342,6 @@ function sendOutput(from, to, at, dur) {
   const t = beat("The bias", 4, "Then a bias: a built-in nudge before any input.");
   show([biasTab, biasLabel], t + 0.3, 0.3);
   applyBias(TIRED, t + 0.7, 0.7);
-  hide(biasTab, t + 2.4);
-  tl.set(biasTab, { attr: { y: BIAS_REST } }, t + 2.8);
-  show(biasTab, t + 2.9, 0.3, 0.3);
 }
 {
   const t = beat("Squeezing the total", 7, "The activation squeezes any total into 0 to 1.");
@@ -378,7 +378,6 @@ function sendOutput(from, to, at, dur) {
   addUp(RESTED, t + 2.8, 0.45, 0.35);
   show(biasTab, t + 4.2, 0.1);
   applyBias(RESTED, t + 4.3, 0.35);
-  hide(biasTab, t + 5.1, 0.2);
   readCurve(RESTED, 1, t + 5.2, 0.5);
   sendOutput(TIRED.output, RESTED.output, t + 6.4, 0.5);
 }
