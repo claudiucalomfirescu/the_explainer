@@ -8,7 +8,7 @@
     "build:pages": "BASE_PATH=/the_explainer NEXT_PUBLIC_SITE_URL=http://localhost:4180/the_explainer next build",
     "serve:out": "node scripts/serve.js 4173",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:py": "python3 -I -m unittest discover -s tests/unit -p \"test_*.py\"",
     "test:e2e": "playwright test --project=root",

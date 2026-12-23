@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       pages: ${{ steps.site.outputs.pages }}
+    env:
+      NEXT_PUBLIC_SITE_URL: http://localhost:4173 # for the tests; the published build sets its own
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6 # version from timeline/package.json "packageManager"
@@ -43,8 +45,6 @@ jobs:
 
       # The site at the domain root: every browser test.
       - run: pnpm build && pnpm test:e2e
-        env:
-          NEXT_PUBLIC_SITE_URL: http://localhost:4173
       # The site under /the_explainer/, as GitHub Pages serves it: the crawl.
       - run: pnpm test:pages
 
